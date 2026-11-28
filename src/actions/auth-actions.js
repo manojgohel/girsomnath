@@ -2,6 +2,7 @@
 
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { connectDB } from "@/lib/db";
 import { User, Session } from "@/models/user";
 
@@ -106,6 +107,7 @@ export async function verifyOtpAction(phone, otp) {
 
 export async function getCurrentUserAction() {
   try {
+    await connection();
     const cookieStore = await cookies();
     const token = cookieStore.get("portal_session")?.value;
 

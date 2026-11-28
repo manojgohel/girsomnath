@@ -40,6 +40,8 @@ import {
   DIRECTORY_CATEGORY_OPTIONS as CATEGORY_OPTIONS,
 } from "@/lib/constants";
 import { OperatingHoursInput } from "@/components/operating-hours-input";
+import { TagInput } from "@/components/ui/tag-input";
+import { ImageUpload } from "@/components/image-upload";
 import {
   createDirectoryAction,
   resolveSlugForNameAction,
@@ -68,7 +70,9 @@ export default function AddContactPage() {
     timing: "09:00 AM - 08:00 PM",
     address: "",
     description: "",
-    services: "",
+    services: [],
+    image: "",
+    gallery: [],
   });
 
   const handleNameBlur = async () => {
@@ -394,22 +398,34 @@ export default function AddContactPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground">
-                Services (Comma separated)
+                Services & Specializations
               </label>
-              <Input
-                placeholder="e.g. Wholesale Supply, 24x7 Emergency, Free Delivery"
+              <TagInput
                 value={formData.services}
-                onChange={(e) => setFormData({ ...formData, services: e.target.value })}
-                className="h-9.5 rounded-xl text-xs bg-muted/30 border-border/70"
+                onChange={(tags) => setFormData({ ...formData, services: tags })}
+                placeholder="e.g. Free Delivery, 24x7 Emergency"
               />
             </div>
 
-            <div className="rounded-xl border border-dashed border-border/80 bg-muted/20 p-4 text-center">
-              <UploadCloud className="mx-auto size-7 text-muted-foreground/80 mb-1" />
-              <p className="text-xs font-semibold text-foreground">Standard Listing Icon</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">
-                Assigned automatically based on selected category
-              </p>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">
+                Business Logo & Photos
+              </label>
+              <ImageUpload
+                value={formData.gallery}
+                onChange={(urls) =>
+                  setFormData({
+                    ...formData,
+                    gallery: urls,
+                    image: urls[0] || "",
+                  })
+                }
+                multiple={true}
+                maxFiles={6}
+                folder="girsomnath/directory"
+                label="Upload Business Logo & Photos"
+                description="PNG, JPG or WEBP up to 10MB"
+              />
             </div>
           </Card>
 

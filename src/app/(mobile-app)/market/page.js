@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -8,38 +8,54 @@ import {
   ShoppingBag,
   MapPin,
   Plus,
-  Coins,
-  KeyRound,
-  LayoutGrid,
   Search,
   X,
-  Phone,
-  Tag
+  Loader2,
+  PackageOpen,
 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MARKET_DATA } from "@/lib/market-data";
 import { MARKET_MENU } from "@/lib/constants";
+import { useTaluka } from "@/components/taluka-provider";
+import { getApprovedMarketAction } from "@/actions/market-actions";
 
 function MarketContent() {
   const searchParams = useSearchParams();
   const paramType = searchParams.get("type");
+  const { selectedTaluka } = useTaluka();
 
   const [search, setSearch] = useState("");
   const [customType, setCustomType] = useState(null);
-  const filterType = customType ?? paramType ?? "All";
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState({ items: [], total: 0, totalPages: 1 });
+  const [isPending, startTransition] = useTransition();
 
-  const filtered = MARKET_DATA.filter((m) => {
-    const matchesType =
-      filterType === "All" || m.type.toLowerCase() === filterType.toLowerCase();
-    const matchesSearch =
-      m.title.toLowerCase().includes(search.toLowerCase()) ||
-      m.category.toLowerCase().includes(search.toLowerCase()) ||
-      m.location.toLowerCase().includes(search.toLowerCase());
-    return matchesType && matchesSearch;
-  });
+  const selectedType = customType ?? paramType ?? "all";
+
+  useEffect(() => {
+    startTransition(async () => {
+      const res = await getApprovedMarketAction({
+        page,
+        limit: 10,
+        search,
+        type: selectedType === "all" ? "All" : selectedType,
+        taluka: selectedTaluka,
+      });
+      setData(res);
+    });
+  }, [page, search, selectedType, selectedTaluka]);
+
+  const handleTypeClick = (typeId) => {
+    setCustomType(typeId);
+    setPage(1);
+  };
+
+  const handleSearchChange = (val) => {
+    setSearch(val);
+    setPage(1);
+  };
 
   return (
     <div className="flex flex-col space-y-3.5 px-3.5 py-2">
@@ -62,13 +78,15 @@ function MarketContent() {
       <div className="flex w-full items-center gap-2.5 overflow-x-auto py-1 no-scrollbar -mx-3.5 px-3.5">
         {MARKET_MENU.map((item) => {
           const Icon = item.icon;
-          const isSelected = filterType === item.id;
+          const isSelected =
+            selectedType?.toLowerCase() === item.id.toLowerCase() ||
+            (item.id.toLowerCase() === "all" && (!selectedType || selectedType.toLowerCase() === "all"));
 
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => setCustomType(item.id)}
+              onClick={() => handleTypeClick(item.id)}
               className={`group flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-2 transition-all duration-150 active:scale-95 ${
                 isSelected
                   ? "border-zinc-900 bg-zinc-100 dark:border-zinc-200 dark:bg-zinc-800/80 shadow-xs ring-1 ring-zinc-900/10 dark:ring-zinc-100/10"
@@ -98,13 +116,13 @@ function MarketContent() {
           type="search"
           placeholder="Search items, equipment or property..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => handleSearchChange(e.target.value)}
           className="h-10 pl-10 pr-9 rounded-2xl bg-card text-xs shadow-xs border-border/80 placeholder:text-muted-foreground/75 focus-visible:bg-card focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
         />
         {search && (
           <button
             type="button"
-            onClick={() => setSearch("")}
+            onClick={() => handleSearchChange("")}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 rounded-full"
             aria-label="Clear search"
           >
@@ -114,13 +132,17 @@ function MarketContent() {
       </div>
 
       <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5 pt-0.5">
-        <span>Showing {filtered.length} Items</span>
-        {(filterType !== "All" || search) && (
+        <span className="flex items-center gap-1.5">
+          {isPending && <Loader2 className="size-3 animate-spin text-primary" />}
+          <span>Showing {data.total} Items</span>
+        </span>
+        {(selectedType !== "all" || search) && (
           <button
             type="button"
             onClick={() => {
-              setCustomType("All");
+              setCustomType("all");
               setSearch("");
+              setPage(1);
             }}
             className="text-primary font-medium hover:underline"
           >
@@ -130,23 +152,37 @@ function MarketContent() {
       </div>
 
       <div className="grid grid-cols-2 gap-2.5">
-        {filtered.map((item) => (
+        {data.items.length === 0 && !isPending && (
+          <div className="col-span-2 rounded-2xl border border-dashed border-border/80 bg-muted/20 p-8 text-center space-y-2">
+            <PackageOpen className="size-8 mx-auto text-muted-foreground/60" />
+            <p className="text-xs font-semibold text-foreground">No items found</p>
+            <p className="text-[11px] text-muted-foreground">
+              Try adjusting your search or category filter.
+            </p>
+          </div>
+        )}
+
+        {data.items.map((item) => (
           <Link
             key={item.id}
-            href={`/market/${item.id}`}
+            href={`/market/${item.slug || item.id}`}
             className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-primary/40 hover:bg-muted/30 active:scale-[0.99]"
           >
             <div>
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted/40">
                 <Image
-                  src={item.image}
+                  src={item.image || "/images/market/tractor.svg"}
                   alt={item.title}
                   fill
                   sizes="(max-width: 640px) 50vw, 210px"
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  unoptimized={item.image?.includes("res.cloudinary.com")}
                 />
                 <div className="absolute top-2 left-2">
-                  <Badge variant="secondary" className="bg-background/90 backdrop-blur-xs text-[9px] font-semibold border-border/60">
+                  <Badge
+                    variant="secondary"
+                    className="bg-background/90 backdrop-blur-xs text-[9px] font-semibold border-border/60"
+                  >
                     For {item.type}
                   </Badge>
                 </div>
@@ -156,30 +192,63 @@ function MarketContent() {
                 <span className="text-[9px] font-medium text-muted-foreground block truncate">
                   {item.category}
                 </span>
-                <h3 className="text-xs font-bold leading-snug text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+                <h2 className="text-xs font-bold leading-snug text-foreground line-clamp-2 group-hover:text-primary transition-colors">
                   {item.title}
-                </h3>
+                </h2>
+                <div className="flex items-center gap-1 text-[10px] text-muted-foreground pt-0.5 truncate">
+                  <MapPin className="size-3 text-muted-foreground/75 shrink-0" />
+                  <span className="truncate">{item.location}</span>
+                </div>
               </div>
             </div>
 
-            <div className="p-2.5 pt-0 space-y-1">
-              <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="p-2.5 pt-0">
+              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block truncate">
                 {item.price}
-              </p>
-              <p className="text-[10px] text-muted-foreground flex items-center gap-0.5 truncate border-t border-border/50 pt-1.5">
-                <MapPin className="size-2.5 shrink-0 text-muted-foreground/80" /> {item.location}
-              </p>
+              </span>
             </div>
           </Link>
         ))}
       </div>
+
+      {data.totalPages > 1 && (
+        <div className="flex items-center justify-between pt-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page <= 1 || isPending}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="h-8 rounded-xl text-xs"
+          >
+            Previous
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            Page {page} of {data.totalPages}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page >= data.totalPages || isPending}
+            onClick={() => setPage((p) => p + 1)}
+            className="h-8 rounded-xl text-xs"
+          >
+            Next
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
 
 export default function MarketPage() {
   return (
-    <Suspense fallback={<div className="p-4 text-xs text-muted-foreground">Loading marketplace...</div>}>
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center p-8 text-xs text-muted-foreground">
+          <Loader2 className="size-4 animate-spin mr-2" /> Loading marketplace...
+        </div>
+      }
+    >
       <MarketContent />
     </Suspense>
   );

@@ -23,12 +23,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DIRECTORY_CATEGORIES } from "@/lib/constants";
+import { useTaluka } from "@/components/taluka-provider";
 import { getApprovedDirectoryAction } from "@/actions/directory-actions";
 
 function DirectoryContent() {
   const searchParams = useSearchParams();
   const paramCategory = searchParams.get("category");
   const paramTaluka = searchParams.get("taluka");
+  const { selectedTaluka: contextTaluka } = useTaluka();
 
   const [search, setSearch] = useState("");
   const [customCategory, setCustomCategory] = useState(null);
@@ -37,7 +39,7 @@ function DirectoryContent() {
   const [isPending, startTransition] = useTransition();
 
   const selectedCategory = customCategory ?? paramCategory ?? "All";
-  const selectedTaluka = paramTaluka ?? "All Talukas";
+  const selectedTaluka = paramTaluka || contextTaluka || "All Talukas";
 
   useEffect(() => {
     startTransition(async () => {

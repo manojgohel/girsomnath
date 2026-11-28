@@ -58,6 +58,8 @@ import {
   STATUS_FILTERS,
 } from "@/lib/constants";
 import { OperatingHoursInput } from "@/components/operating-hours-input";
+import { TagInput } from "@/components/ui/tag-input";
+import { ImageUpload } from "@/components/image-upload";
 import {
   getAllDirectoryAdminAction,
   updateDirectoryStatusAction,
@@ -95,7 +97,9 @@ function AdminDirectoryContent() {
     timing: "09:00 AM - 08:00 PM",
     address: "",
     description: "",
-    services: "",
+    services: [],
+    image: "",
+    gallery: [],
     status: "approved",
   });
 
@@ -147,7 +151,13 @@ function AdminDirectoryContent() {
       timing: item.timing || "09:00 AM - 08:00 PM",
       address: item.address || "",
       description: item.description || "",
-      services: Array.isArray(item.services) ? item.services.join(", ") : "",
+      services: Array.isArray(item.services)
+        ? item.services
+        : item.services
+        ? item.services.split(",").map((s) => s.trim()).filter(Boolean)
+        : [],
+      image: item.image || "",
+      gallery: Array.isArray(item.gallery) && item.gallery.length > 0 ? item.gallery : item.image ? [item.image] : [],
       status: item.status || "approved",
     });
   };
@@ -167,7 +177,9 @@ function AdminDirectoryContent() {
       timing: "09:00 AM - 08:00 PM",
       address: "",
       description: "",
-      services: "",
+      services: [],
+      image: "",
+      gallery: [],
       status: "approved",
     });
     setIsCreateOpen(true);
@@ -195,17 +207,27 @@ function AdminDirectoryContent() {
     e.preventDefault();
     setActionLoading(true);
 
+    const servicesArray = Array.isArray(formData.services)
+      ? formData.services
+      : typeof formData.services === "string"
+      ? formData.services.split(",").map((s) => s.trim()).filter(Boolean)
+      : [];
+
     if (editItem) {
       await updateDirectoryItemAction(editItem.id, {
         ...formData,
-        services: formData.services.split(",").map((s) => s.trim()).filter(Boolean),
+        services: servicesArray,
+        image: formData.gallery?.[0] || formData.image || "",
+        gallery: formData.gallery || [],
       });
       setEditItem(null);
     } else {
       await createDirectoryAction(
         {
           ...formData,
-          services: formData.services.split(",").map((s) => s.trim()).filter(Boolean),
+          services: servicesArray,
+          image: formData.gallery?.[0] || formData.image || "",
+          gallery: formData.gallery || [],
         },
         { fromAdmin: true }
       );
@@ -721,13 +743,32 @@ function AdminDirectoryContent() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">
-                  Services (comma separated)
+                  Services & Specializations
                 </label>
-                <Input
+                <TagInput
                   value={formData.services}
-                  onChange={(e) => setFormData({ ...formData, services: e.target.value })}
+                  onChange={(tags) => setFormData({ ...formData, services: tags })}
                   placeholder="Sales, Repairs, Delivery"
-                  className="h-9 rounded-xl text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Photos & Gallery
+                </label>
+                <ImageUpload
+                  value={formData.gallery}
+                  onChange={(urls) =>
+                    setFormData({
+                      ...formData,
+                      gallery: urls,
+                      image: urls[0] || "",
+                    })
+                  }
+                  multiple={true}
+                  maxFiles={6}
+                  folder="girsomnath/directory"
+                  label="Upload Business Photos"
                 />
               </div>
 

@@ -6,50 +6,112 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ShoppingBag,
-  Coins,
   Tag,
-  ShieldCheck,
   CheckCircle2,
-  UploadCloud
+  Loader2,
+  Link2,
+  Copy,
+  Check,
+  AlertCircle,
+  Phone,
+  MessageCircle,
 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { ImageUpload } from "@/components/image-upload";
+import { TagInput } from "@/components/ui/tag-input";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import {
   Combobox,
   ComboboxInput,
   ComboboxContent,
   ComboboxList,
   ComboboxItem,
-  ComboboxEmpty
+  ComboboxEmpty,
 } from "@/components/ui/combobox";
 import { TALUKAS, MARKET_TYPES, MARKET_CATEGORIES } from "@/lib/constants";
+import {
+  createMarketItemAction,
+  resolveMarketSlugForTitleAction,
+  checkMarketSlugAvailabilityAction,
+} from "@/actions/market-actions";
 
 export default function PostMarketItemPage() {
   const router = useRouter();
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [resultStatus, setResultStatus] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [checkingSlug, setCheckingSlug] = useState(false);
+  const [slugStatus, setSlugStatus] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
+    slug: "",
     type: "Rent",
     category: "Agro Machinery",
     price: "",
     location: "Kodinar",
+    taluka: "Kodinar",
     seller: "",
     phone: "",
     whatsapp: "",
+    email: "",
     description: "",
-    features: ""
+    features: [],
+    images: [],
   });
 
-  const handleSubmit = (e) => {
+  const handleTitleBlur = async () => {
+    if (!formData.title.trim() || formData.slug) return;
+    setCheckingSlug(true);
+    const res = await resolveMarketSlugForTitleAction(formData.title);
+    setFormData((prev) => ({ ...prev, slug: res.slug }));
+    setSlugStatus(res.isUnique ? "available" : "assigned-nanoid");
+    setCheckingSlug(false);
+  };
+
+  const handleSlugBlur = async () => {
+    if (!formData.slug.trim()) return;
+    setCheckingSlug(true);
+    const res = await checkMarketSlugAvailabilityAction(formData.slug);
+    if (res.available) {
+      setSlugStatus("available");
+    } else {
+      setFormData((prev) => ({ ...prev, slug: res.suggestedSlug }));
+      setSlugStatus("assigned-nanoid");
+    }
+    setCheckingSlug(false);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      router.push("/market");
-    }, 1200);
+    setErrorMessage("");
+    setSubmitting(true);
+
+    try {
+      const res = await createMarketItemAction(formData, { fromAdmin: false });
+      if (res.success) {
+        setResultStatus("pending");
+        setTimeout(() => {
+          router.push(`/market/${res.slug || ""}`);
+        }, 1800);
+      } else {
+        setErrorMessage(res.error || "Failed to post item");
+      }
+    } catch (err) {
+      setErrorMessage(err.message || "An unexpected error occurred");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -69,18 +131,27 @@ export default function PostMarketItemPage() {
         icon={ShoppingBag}
       />
 
-      {submitted ? (
-        <Card className="p-6 border-border/80 bg-card text-center space-y-2 shadow-xs">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+      {resultStatus ? (
+        <Card className="p-6 border-border/80 bg-card text-center space-y-2.5 shadow-xs">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
             <CheckCircle2 className="size-6" />
           </div>
-          <h2 className="text-sm font-bold text-foreground">Market Listing Published</h2>
+          <h2 className="text-sm font-bold text-foreground">
+            Item Submitted for Admin Approval
+          </h2>
           <p className="text-xs text-muted-foreground">
-            Your item has been submitted to the marketplace. Redirecting...
+            Your listing has been submitted for verification. It will be publicly published once reviewed and approved by administrators. Redirecting...
           </p>
         </Card>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3.5">
+          {errorMessage && (
+            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium flex items-center gap-2">
+              <AlertCircle className="size-4 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
           <Card className="p-4 border-border/80 bg-card shadow-xs space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <Tag className="size-3.5 text-primary" /> Listing Overview
@@ -93,15 +164,85 @@ export default function PostMarketItemPage() {
                 placeholder="e.g. John Deere Tractor 5050D with Rotavator"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                onBlur={handleTitleBlur}
                 className="h-9.5 rounded-xl text-xs bg-muted/30 border-border/70"
               />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-foreground flex items-center gap-1">
+                  <Link2 className="size-3 text-primary" /> URL Slug
+                </label>
+                {checkingSlug ? (
+                  <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                    <Loader2 className="size-2.5 animate-spin" /> Checking availability...
+                  </span>
+                ) : slugStatus === "available" ? (
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                    ✓ Available
+                  </span>
+                ) : slugStatus === "assigned-nanoid" ? (
+                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
+                    ✓ Made unique with ID
+                  </span>
+                ) : null}
+              </div>
+
+              <InputGroup className="h-9.5 rounded-xl bg-muted/30 border-border/70">
+                <InputGroupAddon className="text-[11px] text-muted-foreground font-mono pl-3 pr-0.5 select-none shrink-0">
+                  https://
+                </InputGroupAddon>
+                <InputGroupAddon className="text-[11px] text-muted-foreground font-mono pl-0 pr-1 select-none shrink-0 hidden sm:flex">
+                  girsomnath.in/market/
+                </InputGroupAddon>
+                <InputGroupAddon className="text-[11px] text-muted-foreground font-mono pl-0 pr-1 select-none shrink-0 sm:hidden">
+                  .../market/
+                </InputGroupAddon>
+                <InputGroupInput
+                  placeholder="tractor-5050d-rotavator"
+                  value={formData.slug}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
+                    })
+                  }
+                  onBlur={handleSlugBlur}
+                  className="text-xs font-mono pl-0"
+                />
+                {formData.slug && (
+                  <InputGroupAddon align="inline-end" className="pr-1.5">
+                    <InputGroupButton
+                      type="button"
+                      size="icon-xs"
+                      variant="ghost"
+                      title="Copy URL"
+                      aria-label="Copy URL"
+                      onClick={() => {
+                        navigator.clipboard.writeText(
+                          `https://girsomnath.in/market/${formData.slug}`
+                        );
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 1500);
+                      }}
+                    >
+                      {copied ? (
+                        <Check className="size-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="size-3.5 text-muted-foreground" />
+                      )}
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
+              </InputGroup>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">Listing Type *</label>
                 <Combobox
-                  items={MARKET_TYPES}
+                  items={MARKET_TYPES.map((t) => (typeof t === "object" ? t.name : t))}
                   value={formData.type}
                   onValueChange={(val) => val && setFormData({ ...formData, type: val })}
                 >
@@ -112,11 +253,15 @@ export default function PostMarketItemPage() {
                   <ComboboxContent>
                     <ComboboxEmpty>No type found.</ComboboxEmpty>
                     <ComboboxList>
-                      {MARKET_TYPES.map((t) => (
-                        <ComboboxItem key={t} value={t}>
-                          For {t}
-                        </ComboboxItem>
-                      ))}
+                      {MARKET_TYPES.map((t) => {
+                        const id = typeof t === "object" ? t.id : t;
+                        const name = typeof t === "object" ? t.name : t;
+                        return (
+                          <ComboboxItem key={id} value={name}>
+                            For {name}
+                          </ComboboxItem>
+                        );
+                      })}
                     </ComboboxList>
                   </ComboboxContent>
                 </Combobox>
@@ -125,7 +270,7 @@ export default function PostMarketItemPage() {
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">Category *</label>
                 <Combobox
-                  items={MARKET_CATEGORIES}
+                  items={MARKET_CATEGORIES.map((c) => (typeof c === "object" ? c.name : c))}
                   value={formData.category}
                   onValueChange={(val) => val && setFormData({ ...formData, category: val })}
                 >
@@ -136,11 +281,15 @@ export default function PostMarketItemPage() {
                   <ComboboxContent>
                     <ComboboxEmpty>No category found.</ComboboxEmpty>
                     <ComboboxList>
-                      {MARKET_CATEGORIES.map((c) => (
-                        <ComboboxItem key={c} value={c}>
-                          {c}
-                        </ComboboxItem>
-                      ))}
+                      {MARKET_CATEGORIES.map((c) => {
+                        const id = typeof c === "object" ? c.id : c;
+                        const name = typeof c === "object" ? c.name : c;
+                        return (
+                          <ComboboxItem key={id} value={name}>
+                            {name}
+                          </ComboboxItem>
+                        );
+                      })}
                     </ComboboxList>
                   </ComboboxContent>
                 </Combobox>
@@ -160,11 +309,11 @@ export default function PostMarketItemPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Location (Taluka) *</label>
+                <label className="text-xs font-semibold text-foreground">Taluka *</label>
                 <Combobox
                   items={TALUKAS.map((t) => t.name)}
-                  value={formData.location}
-                  onValueChange={(val) => val && setFormData({ ...formData, location: val })}
+                  value={formData.taluka}
+                  onValueChange={(val) => val && setFormData({ ...formData, taluka: val })}
                 >
                   <ComboboxInput
                     placeholder="Select Taluka"
@@ -183,18 +332,29 @@ export default function PostMarketItemPage() {
                 </Combobox>
               </div>
             </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">Specific Village / Area *</label>
+              <Input
+                required
+                placeholder="e.g. Near Market Yard, Kodinar"
+                value={formData.location}
+                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                className="h-9.5 rounded-xl text-xs bg-muted/30 border-border/70"
+              />
+            </div>
           </Card>
 
           <Card className="p-4 border-border/80 bg-card shadow-xs space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Coins className="size-3.5 text-primary" /> Seller & Contact Information
+              <Phone className="size-3.5 text-primary" /> Seller & Contact Details
             </h2>
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground">Seller / Owner Name *</label>
               <Input
                 required
-                placeholder="e.g. Patel Agro Equipment"
+                placeholder="e.g. Patel Agro Rentals / Ramesh Patel"
                 value={formData.seller}
                 onChange={(e) => setFormData({ ...formData, seller: e.target.value })}
                 className="h-9.5 rounded-xl text-xs bg-muted/30 border-border/70"
@@ -229,15 +389,15 @@ export default function PostMarketItemPage() {
 
           <Card className="p-4 border-border/80 bg-card shadow-xs space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <ShieldCheck className="size-3.5 text-primary" /> Specifications & Photos
+              <Tag className="size-3.5 text-primary" /> Description & Images
             </h2>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Detailed Description *</label>
+              <label className="text-xs font-semibold text-foreground">Item Description *</label>
               <Textarea
                 required
                 rows={3}
-                placeholder="Condition, model year, horsepower, paperwork, land revenue titles..."
+                placeholder="Describe model, year of manufacture, current working condition, registration or land papers..."
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 className="rounded-xl text-xs bg-muted/30 border-border/70 resize-none"
@@ -246,25 +406,39 @@ export default function PostMarketItemPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground">
-                Features & Specs (Comma separated)
+                Key Features & Specifications
               </label>
-              <Input
-                placeholder="e.g. 50 HP Engine, 42 Blades, Clear 7/12 Records"
+              <TagInput
                 value={formData.features}
-                onChange={(e) => setFormData({ ...formData, features: e.target.value })}
-                className="h-9.5 rounded-xl text-xs bg-muted/30 border-border/70"
+                onChange={(tags) => setFormData({ ...formData, features: tags })}
+                placeholder="e.g. 50 HP Engine, 42-Blade Rotavator, Clear 7/12"
               />
             </div>
 
-            <div className="rounded-xl border border-dashed border-border/80 bg-muted/20 p-4 text-center">
-              <UploadCloud className="mx-auto size-7 text-muted-foreground/80 mb-1" />
-              <p className="text-xs font-semibold text-foreground">Upload Item Photos & Views</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Clear photos from front and sides</p>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">
+                Item Photos & Equipment Views
+              </label>
+              <ImageUpload
+                value={formData.images}
+                onChange={(urls) => setFormData({ ...formData, images: urls })}
+                multiple={true}
+                maxFiles={6}
+                folder="girsomnath/market"
+                label="Upload Marketplace Photos"
+                description="High-resolution PNG, JPG or WEBP up to 6 photos"
+              />
             </div>
           </Card>
 
-          <Button type="submit" size="default" className="w-full h-11 rounded-xl text-xs font-bold shadow-xs">
-            Publish Marketplace Item
+          <Button
+            type="submit"
+            disabled={submitting}
+            size="default"
+            className="w-full h-11 rounded-xl text-xs font-bold shadow-xs gap-1.5"
+          >
+            {submitting && <Loader2 className="size-4 animate-spin" />}
+            {submitting ? "Submitting for Approval..." : "Post Item for Approval"}
           </Button>
         </form>
       )}

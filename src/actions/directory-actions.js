@@ -2,6 +2,7 @@
 
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { connectDB } from "@/lib/db";
 import { Directory } from "@/models/directory";
 import { getCurrentUserAction } from "@/actions/auth-actions";
@@ -78,10 +79,23 @@ export async function getApprovedDirectoryAction({
   limit = 8,
   search = "",
   category = "All",
-  taluka = "All Talukas",
+  taluka = null,
 } = {}) {
   try {
     await connectDB();
+
+    let targetTaluka = taluka;
+    if (!targetTaluka || targetTaluka === "All Talukas" || targetTaluka.toLowerCase() === "all") {
+      try {
+        const cookieStore = await cookies();
+        const cookieVal = cookieStore.get("selected_taluka")?.value;
+        if (cookieVal && cookieVal !== "All Talukas" && cookieVal.toLowerCase() !== "all") {
+          targetTaluka = cookieVal;
+        }
+      } catch {
+        // ignore
+      }
+    }
 
     const query = { status: "approved" };
 
@@ -102,8 +116,8 @@ export async function getApprovedDirectoryAction({
       query.category = { $regex: new RegExp(`^${sanitized}`, "i") };
     }
 
-    if (taluka && taluka !== "All Talukas") {
-      query.taluka = taluka;
+    if (targetTaluka && targetTaluka !== "All Talukas" && targetTaluka.toLowerCase() !== "all") {
+      query.taluka = targetTaluka;
     }
 
     const currentPage = Math.max(1, parseInt(page, 10) || 1);
@@ -161,18 +175,24 @@ export async function getApprovedDirectoryAction({
 
 export async function getDirectoryItemAction(idOrSlug) {
   try {
+    if (!idOrSlug) return null;
     await connectDB();
+    const cleanParam = decodeURIComponent(idOrSlug).trim();
     let doc = null;
 
-    doc = await Directory.findOne({ slug: idOrSlug }).lean();
+    doc = await Directory.findOne({ slug: cleanParam }).lean();
 
-    if (!doc && idOrSlug.match(/^[0-9a-fA-F]{24}$/)) {
-      doc = await Directory.findById(idOrSlug).lean();
+    if (!doc && cleanParam !== idOrSlug) {
+      doc = await Directory.findOne({ slug: idOrSlug }).lean();
+    }
+
+    if (!doc && cleanParam.match(/^[0-9a-fA-F]{24}$/)) {
+      doc = await Directory.findById(cleanParam).lean();
     }
 
     if (!doc) {
       doc = await Directory.findOne({
-        name: { $regex: new RegExp(`^${idOrSlug.replace(/-/g, " ")}$`, "i") },
+        name: { $regex: new RegExp(`^${cleanParam.replace(/-/g, " ")}$`, "i") },
       }).lean();
     }
 
