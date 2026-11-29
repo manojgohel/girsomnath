@@ -86,7 +86,7 @@ function MobileFooterFallback() {
 
 export function MobileFooter() {
   return (
-    <footer className="sticky bottom-0 z-40 w-full shrink-0 border-t border-border bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/80">
+    <footer className="sticky bottom-0 z-40 w-full shrink-0 border-t border-border bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/80 pb-[env(safe-area-inset-bottom)]">
       <Suspense fallback={<MobileFooterFallback />}>
         <MobileFooterContent />
       </Suspense>

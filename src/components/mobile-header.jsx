@@ -64,7 +64,7 @@ export function MobileHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full shrink-0 border-b border-border/80 bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/80">
+      <header className="sticky top-0 z-40 w-full shrink-0 border-b border-border/80 bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/80 pt-[env(safe-area-inset-top)]">
         <div className="flex h-14 w-full items-center justify-between px-3">
           <div className="flex items-center gap-2 min-w-0">
             <SidebarTrigger />

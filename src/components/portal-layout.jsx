@@ -10,19 +10,17 @@ export function PortalLayout({ children }) {
   return (
     <ThemeProvider>
       <TooltipProvider>
-        <SidebarProvider defaultOpen={false} className="h-dvh max-h-dvh w-full overflow-hidden">
+        <SidebarProvider defaultOpen={false} className="fixed inset-0 w-full h-full overflow-hidden">
           <AppSidebar />
-          <SidebarInset className="h-dvh max-h-dvh w-full bg-background flex flex-col items-center overflow-hidden sm:bg-zinc-100 dark:sm:bg-zinc-950">
-            <div className="relative flex h-full max-h-dvh w-full flex-col bg-background sm:max-w-md sm:border-x sm:border-border sm:shadow-lg overflow-hidden">
-              <div className="w-full h-[env(safe-area-inset-top)] bg-black shrink-0" />
+          <SidebarInset className="relative flex h-full w-full flex-col items-center overflow-hidden bg-background sm:bg-zinc-100 dark:sm:bg-zinc-950 p-0 m-0">
+            <div className="relative flex h-full w-full max-w-md flex-col bg-background sm:border-x sm:border-border sm:shadow-lg overflow-hidden">
               <TalukaProvider>
                 <MobileHeader />
-                <div className="flex-1 w-full overflow-y-auto overscroll-contain pb-6 pt-1">
+                <main className="flex-1 w-full overflow-y-auto overscroll-contain pb-6 pt-1">
                   {children}
-                </div>
+                </main>
               </TalukaProvider>
               <MobileFooter />
-              <div className="w-full h-[env(safe-area-inset-bottom)] bg-black shrink-0" />
             </div>
           </SidebarInset>
         </SidebarProvider>
