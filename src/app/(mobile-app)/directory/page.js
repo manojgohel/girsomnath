@@ -33,13 +33,15 @@ function DirectoryContent() {
   const searchParams = useSearchParams();
   const paramCategory = searchParams.get("category");
   const paramTaluka = searchParams.get("taluka");
+  const paramQ = searchParams.get("q");
   const { selectedTaluka: contextTaluka } = useTaluka();
   const { isGujarati, t } = useLanguage();
 
-  const [search, setSearch] = useState("");
+  const [customSearch, setCustomSearch] = useState(null);
   const [customCategory, setCustomCategory] = useState(null);
   const [page, setPage] = useState(1);
 
+  const search = customSearch ?? (paramQ || "");
   const selectedCategory = customCategory ?? paramCategory ?? "All";
   const selectedTaluka = paramTaluka || contextTaluka || "All Talukas";
 
@@ -61,7 +63,7 @@ function DirectoryContent() {
   };
 
   const handleSearchChange = (val) => {
-    setSearch(val);
+    setCustomSearch(val);
     setPage(1);
   };
 
@@ -155,7 +157,7 @@ function DirectoryContent() {
           <button
             type="button"
             onClick={() => {
-              setSearch("");
+              setCustomSearch("");
               setCustomCategory("All");
               setPage(1);
             }}

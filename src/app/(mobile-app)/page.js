@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   Calendar,
   ShoppingBag,
@@ -15,43 +17,62 @@ import {
   ExternalLink,
   Phone,
   ArrowUpRight,
-  SunMedium
+  SunMedium,
+  Search,
+  ArrowRight
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { PwaInstallBanner } from "@/components/pwa-install-banner";
 import { useLanguage } from "@/components/language-provider";
+import { SIGHTS_DATA } from "@/lib/sights-data";
 import {
   TALUKAS,
   CULTURAL_STATS,
-  MAIN_MODULES,
   EMERGENCY_NUMBERS,
 } from "@/lib/constants";
 
 export default function Home() {
+  const router = useRouter();
   const { isGujarati, t } = useLanguage();
+  const [quickQuery, setQuickQuery] = useState("");
 
-  const MODULE_TRANSLATIONS = [
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (!quickQuery.trim()) return;
+    router.push(`/directory?q=${encodeURIComponent(quickQuery.trim())}`);
+  };
+
+  const QUICK_ACTIONS = [
     {
-      title: t("nav", "directory", "Directory"),
-      desc: t("home", "directoryDesc", "Find local citizens, businesses, doctors and services"),
-      badge: isGujarati ? "સ્થાનિક વ્યવસાય" : "Vyapar",
+      label: isGujarati ? "ડિરેક્ટરી" : "Directory",
+      sub: isGujarati ? "સંપર્ક નંબર" : "Contacts",
+      icon: PhoneCall,
+      href: "/directory",
+      color: "from-amber-500/20 to-orange-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
     },
     {
-      title: t("nav", "events", "Events"),
-      desc: t("home", "eventsDesc", "Fairs, festivals and cultural events across the district"),
-      badge: isGujarati ? "ઉત્સવો" : "Utsav",
+      label: isGujarati ? "ઇવેન્ટ્સ" : "Events",
+      sub: isGujarati ? "મેળા-ઉત્સવો" : "Festivals",
+      icon: Calendar,
+      href: "/events",
+      color: "from-orange-500/20 to-rose-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30",
     },
     {
-      title: t("nav", "market", "Market"),
-      desc: t("home", "marketDesc", "Buy & sell tractors, vehicles, crops and agricultural land"),
-      badge: isGujarati ? "બજાર" : "Mandi",
+      label: isGujarati ? "બજાર" : "Market",
+      sub: isGujarati ? "ખરીદો/વેચો" : "Buy & Sell",
+      icon: ShoppingBag,
+      href: "/market",
+      color: "from-emerald-500/20 to-teal-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
     },
     {
-      title: t("nav", "classifieds", "Classifieds"),
-      desc: t("home", "classifiedsDesc", "Local jobs, rentals, real estate and essential services"),
-      badge: isGujarati ? "જાહેરાત" : "Rojgar",
+      label: isGujarati ? "જાહેરાત" : "Classifieds",
+      sub: isGujarati ? "નોકરી-મકાન" : "Jobs & Rent",
+      icon: Megaphone,
+      href: "/classifieds",
+      color: "from-blue-500/20 to-indigo-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30",
     },
   ];
 
@@ -59,33 +80,77 @@ export default function Home() {
     <div className="flex flex-col space-y-4 px-3.5 py-2.5">
       <PwaInstallBanner />
 
-      <div className="relative overflow-hidden rounded-2xl border border-amber-600/30 bg-linear-to-r from-amber-500/15 via-orange-500/10 to-amber-600/20 p-3.5 shadow-xs">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="relative flex size-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-amber-600 to-orange-600 text-white shadow-sm ring-2 ring-amber-400/40">
-              <SunMedium className="size-6 text-amber-100 animate-pulse" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-widest leading-none">
-                  जय सोमनाथ · Gir Somnath
-                </span>
-              </div>
-              <h1 className="text-sm font-bold text-foreground mt-1 truncate">
-                {t("home", "welcomeTitle", "Welcome to Gir Somnath")}
-              </h1>
-              <span className="text-[10px] text-muted-foreground mt-0.5">
-                {t("home", "welcomeSubtitle", "Land of Somnath Jyotirlinga, Gir Kesar Mango & Asiatic Lions")}
+      <div className="relative overflow-hidden rounded-3xl border border-amber-600/30 bg-linear-to-br from-amber-500/20 via-orange-500/10 to-amber-700/25 p-4 shadow-sm">
+        <div className="absolute -right-8 -top-8 size-36 rounded-full bg-amber-500/15 blur-2xl pointer-events-none" />
+        <div className="relative space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="flex size-2 rounded-full bg-amber-600 animate-ping" />
+              <span className="text-[10.5px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-widest">
+                {isGujarati ? "જિલ્લા ડિજિટલ પોર્ટલ" : "District Digital Portal"}
               </span>
             </div>
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-900 dark:text-amber-200 bg-amber-500/20 border border-amber-600/30 px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+              <span className="size-1.5 rounded-full bg-amber-600 dark:bg-amber-400" /> GJ-32
+            </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-500/20 dark:bg-amber-400/10 border border-amber-600/30 px-2.5 py-1 rounded-full shrink-0">
-            <span className="size-1.5 rounded-full bg-amber-600 dark:bg-amber-400 animate-pulse" /> GJ-32
-          </span>
+
+          <div className="flex items-start gap-3">
+            <div className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-amber-600 via-orange-600 to-amber-700 text-white shadow-md ring-2 ring-amber-400/40">
+              <SunMedium className="size-7 text-amber-100 animate-pulse" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-base font-bold text-foreground tracking-tight leading-snug">
+                {t("home", "welcomeTitle", "Welcome to Gir Somnath")}
+              </h1>
+              <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
+                {t("home", "welcomeSubtitle", "Land of Somnath Jyotirlinga, Gir Kesar Mango & Asiatic Lions")}
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSearch} className="relative pt-1">
+            <div className="relative flex items-center">
+              <Search className="absolute left-3 size-4 text-muted-foreground pointer-events-none" />
+              <Input
+                type="text"
+                placeholder={isGujarati ? "ડિરેક્ટરી, સેવા, ડોક્ટર કે વ્યવસાય શોધો..." : "Search directory, doctors, shops & services..."}
+                value={quickQuery}
+                onChange={(e) => setQuickQuery(e.target.value)}
+                className="h-10 pl-9 pr-20 rounded-xl bg-background/90 backdrop-blur-sm border-amber-600/30 text-xs shadow-2xs focus-visible:ring-amber-500"
+              />
+              <Button
+                type="submit"
+                size="sm"
+                className="absolute right-1 h-8 rounded-lg px-2.5 text-[11px] font-semibold bg-amber-600 hover:bg-amber-700 text-white"
+              >
+                {isGujarati ? "શોધો" : "Search"}
+              </Button>
+            </div>
+          </form>
         </div>
       </div>
 
-      <Card className="relative overflow-hidden border-amber-500/30 bg-card p-3 py-3 gap-2 shadow-xs">
+      <div className="grid grid-cols-4 gap-2">
+        {QUICK_ACTIONS.map((action, idx) => {
+          const Icon = action.icon;
+          return (
+            <Link
+              key={idx}
+              href={action.href}
+              className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border bg-linear-to-b ${action.color} text-center shadow-2xs hover:scale-[1.03] transition-all active:scale-95`}
+            >
+              <div className="flex size-9 items-center justify-center rounded-xl bg-background shadow-xs mb-1.5">
+                <Icon className="size-4.5" />
+              </div>
+              <span className="text-[11px] font-bold leading-tight">{action.label}</span>
+              <span className="text-[8.5px] text-muted-foreground leading-tight mt-0.5">{action.sub}</span>
+            </Link>
+          );
+        })}
+      </div>
+
+      <Card className="relative overflow-hidden border-amber-500/30 bg-card p-3.5 gap-3 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <span className="flex size-2 rounded-full bg-amber-600" />
@@ -94,7 +159,7 @@ export default function Home() {
             </span>
           </div>
           <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-800 dark:text-amber-300 font-semibold bg-amber-500/10">
-            {t("home", "sacredLand", "पવિત્ર ભૂમિ")}
+            {t("home", "sacredLand", "પવિત્ર ભૂમિ")}
           </Badge>
         </div>
 
@@ -112,16 +177,16 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-4 gap-1 pt-1.5 border-t border-amber-500/20">
+        <div className="grid grid-cols-4 gap-1.5 pt-1 border-t border-amber-500/20">
           {CULTURAL_STATS.map((stat, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-1 text-center"
+              className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-1.5 text-center"
             >
               <p className="text-[8.5px] uppercase font-bold text-amber-800 dark:text-amber-300 truncate">
                 {stat.label}
               </p>
-              <p className="text-[10.5px] font-bold text-foreground truncate">
+              <p className="text-[11px] font-bold text-foreground truncate mt-0.5">
                 {stat.value}
               </p>
               <p className="text-[8px] text-muted-foreground truncate">
@@ -131,21 +196,22 @@ export default function Home() {
           ))}
         </div>
 
-        <div className="border-t border-border/60 pt-1.5 space-y-1">
+        <div className="border-t border-border/60 pt-2 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[10.5px] font-semibold text-foreground flex items-center gap-1">
               <MapPin className="size-3 text-amber-600 dark:text-amber-400" /> {t("home", "talukasTitle", "Administrative Talukas")}
             </span>
             <span className="text-[9.5px] text-muted-foreground font-medium">{t("home", "talukasCount", "6 Talukas")}</span>
           </div>
-          <div className="flex flex-wrap gap-1">
+          <div className="grid grid-cols-3 gap-1.5">
             {TALUKAS.map((taluka) => (
               <Link
                 key={taluka.id}
                 href={`/directory?taluka=${encodeURIComponent(taluka.name)}`}
-                className="inline-flex items-center gap-1 rounded-lg border border-amber-600/30 bg-amber-500/5 px-2 py-0.5 text-[10.5px] font-semibold text-foreground transition-all hover:bg-amber-500/15 hover:border-amber-600/50 active:scale-95 shadow-2xs"
+                className="flex items-center justify-between rounded-xl border border-amber-600/30 bg-amber-500/5 px-2.5 py-1.5 text-[11px] font-semibold text-foreground transition-all hover:bg-amber-500/15 hover:border-amber-600/50 active:scale-95 shadow-2xs"
               >
-                <span>{t("talukas", taluka.name, taluka.name)}</span>
+                <span className="truncate">{t("talukas", taluka.name, taluka.name)}</span>
+                <ChevronRight className="size-3 text-amber-600 dark:text-amber-400 shrink-0" />
               </Link>
             ))}
           </div>
@@ -155,81 +221,45 @@ export default function Home() {
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
           <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-            <Sparkles className="size-3.5 text-amber-600" /> {t("home", "districtServices", "District Services")}
+            <Compass className="size-3.5 text-amber-600" /> {t("home", "sightsTitle", "Top Sights & Attractions")}
           </span>
-          <span className="text-[10px] text-muted-foreground font-medium">{t("home", "corePortals", "Core Portals")}</span>
+          <Link href="/sights" className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline">
+            {t("common", "viewAll", "View All")} <ArrowRight className="size-3" />
+          </Link>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
-          {MAIN_MODULES.map((item, idx) => {
-            const Icon = item.icon;
-            const trans = MODULE_TRANSLATIONS[idx] || {};
-            const title = trans.title || item.title;
-            const desc = trans.desc || item.desc;
-            const badge = trans.badge || item.badge;
-            return (
-              <Link
-                key={idx}
-                href={item.href}
-                className={`group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-3.5 shadow-xs transition-all bg-linear-to-b ${item.gradient} ${item.borderHover} hover:shadow-sm active:scale-[0.98]`}
-              >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between">
-                    <div className="flex size-10 items-center justify-center rounded-xl bg-background border border-amber-500/30 shadow-2xs group-hover:scale-105 transition-transform">
-                      <Icon className={`size-5 stroke-[2.2] ${item.iconColor}`} />
-                    </div>
-                    <Badge variant="secondary" className="text-[9px] px-1.5 py-0 font-bold bg-background/90 border border-amber-500/30 text-amber-800 dark:text-amber-300">
-                      {badge}
-                    </Badge>
-                  </div>
-
-                  <div>
-                    <h3 className="text-xs font-bold text-foreground group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors flex items-center gap-1">
-                      {title}
-                    </h3>
-                    <p className="text-[10.5px] text-muted-foreground mt-0.5 leading-snug line-clamp-2">
-                      {desc}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-2.5 pt-2 border-t border-border/50 flex items-center justify-between text-[10px] font-semibold text-muted-foreground group-hover:text-foreground">
-                  <span>{t("common", "viewAll", "View Section")}</span>
-                  <ArrowUpRight className="size-3 text-muted-foreground group-hover:text-amber-600 transition-colors" />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <Link href="/sights" className="block active:scale-[0.99] transition-transform">
-        <Card className="relative overflow-hidden border-border/80 bg-linear-to-r from-orange-500/15 via-amber-500/10 to-emerald-500/10 p-3.5 shadow-xs hover:border-primary/50 transition-colors">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-amber-600 via-orange-600 to-amber-700 text-white shadow-xs">
-                <Compass className="size-6 stroke-[2.2]" />
+          {SIGHTS_DATA.slice(0, 2).map((sight) => (
+            <Link
+              key={sight.id}
+              href={`/sights/${sight.id}`}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs hover:border-amber-600/40 transition-all active:scale-[0.98]"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/30">
+                <Image
+                  src={sight.image}
+                  alt={sight.name}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  sizes="(max-width: 640px) 50vw, 220px"
+                />
+                <span className="absolute top-1.5 right-1.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white backdrop-blur-xs">
+                  ★ {sight.rating}
+                </span>
               </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-foreground">
-                    {t("home", "sightsTitle", "Top Sights & Attractions")}
-                  </span>
-                  <Badge className="bg-amber-600 text-white text-[9px] px-1.5 py-0 font-bold">
-                    <Sparkles className="size-2.5 mr-0.5" /> Guide
-                  </Badge>
-                </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                  {t("home", "sightsSubtitle", "Somnath Temple, Sasan Gir Wildlife Sanctuary & Beaches")}
+              <div className="p-2.5 space-y-1">
+                <h4 className="text-[11px] font-bold text-foreground truncate group-hover:text-amber-700 dark:group-hover:text-amber-400">
+                  {sight.name}
+                </h4>
+                <p className="text-[9.5px] text-muted-foreground flex items-center gap-1 truncate">
+                  <MapPin className="size-2.5 text-amber-600 shrink-0" />
+                  {sight.location}
                 </p>
               </div>
-            </div>
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-background border border-border/70 text-foreground shadow-2xs">
-              <ChevronRight className="size-4 text-muted-foreground" />
-            </div>
-          </div>
-        </Card>
-      </Link>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <Card className="border-border/80 bg-card p-3.5 gap-3 shadow-xs">
         <div className="flex items-center justify-between">
@@ -241,7 +271,9 @@ export default function Home() {
               <h3 className="text-xs font-bold text-foreground leading-none">
                 {t("common", "emergency", "Emergency & Helplines")}
               </h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{isGujarati ? "૨૪/૭ નાગરિક આપાતકાલીન સેવા" : "Direct 24/7 Citizen Assistance"}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">
+                {isGujarati ? "૨૪/૭ નાગરિક આપાતકાલીન સેવા" : "Direct 24/7 Citizen Assistance"}
+              </p>
             </div>
           </div>
           <Badge variant="outline" className="text-[9px] border-border/70 font-semibold bg-muted/40">
@@ -306,7 +338,7 @@ export default function Home() {
       </Card>
 
       <p className="text-[10px] text-center text-muted-foreground leading-relaxed px-2">
-        {t("home", "footerWarning", "Gir Somnath.in is an independent community portal and is not an official government website or affiliated with any government department, entity, or scheme. It is an informational directory and utility platform for the citizens of Gir Somnath district.")}
+        {t("home", "footerWarning", "Gir Somnath.in is an independent community portal and is not an official government website or affiliated with any government department, entity, or scheme. It is an informational directory and utility platform for the citizens of Gir Somnath district. We are not responsible for any kind of relation, deal, transaction, or agreement made between users.")}
       </p>
 
       <div className="-mx-3.5 -mb-4 overflow-hidden pt-2">

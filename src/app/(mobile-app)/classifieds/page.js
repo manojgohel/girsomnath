@@ -27,13 +27,15 @@ import { getApprovedClassifiedsAction } from "@/actions/classified-actions";
 function ClassifiedsContent() {
   const searchParams = useSearchParams();
   const paramCat = searchParams.get("category");
+  const paramQ = searchParams.get("q");
   const { selectedTaluka } = useTaluka();
   const { isGujarati, t } = useLanguage();
 
-  const [search, setSearch] = useState("");
+  const [customSearch, setCustomSearch] = useState(null);
   const [customCategory, setCustomCategory] = useState(null);
   const [page, setPage] = useState(1);
 
+  const search = customSearch ?? (paramQ || "");
   const selectedCategory = customCategory ?? paramCat ?? "all";
 
   const { data = { items: [], total: 0, totalPages: 1 }, isPending } = useQuery({
@@ -54,7 +56,7 @@ function ClassifiedsContent() {
   };
 
   const handleSearchChange = (val) => {
-    setSearch(val);
+    setCustomSearch(val);
     setPage(1);
   };
 
@@ -155,7 +157,7 @@ function ClassifiedsContent() {
             type="button"
             onClick={() => {
               setCustomCategory("all");
-              setSearch("");
+              setCustomSearch("");
               setPage(1);
             }}
             className="text-primary font-medium hover:underline"

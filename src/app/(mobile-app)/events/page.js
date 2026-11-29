@@ -28,13 +28,15 @@ import { getApprovedEventsAction } from "@/actions/event-actions";
 function EventsContent() {
   const searchParams = useSearchParams();
   const paramTag = searchParams.get("tag");
+  const paramQ = searchParams.get("q");
   const { selectedTaluka } = useTaluka();
   const { isGujarati, t } = useLanguage();
 
-  const [search, setSearch] = useState("");
+  const [customSearch, setCustomSearch] = useState(null);
   const [customTag, setCustomTag] = useState(null);
   const [page, setPage] = useState(1);
 
+  const search = customSearch ?? (paramQ || "");
   const selectedTag = customTag ?? paramTag ?? "all";
 
   const { data = { items: [], total: 0, totalPages: 1 }, isPending } = useQuery({
@@ -55,7 +57,7 @@ function EventsContent() {
   };
 
   const handleSearchChange = (val) => {
-    setSearch(val);
+    setCustomSearch(val);
     setPage(1);
   };
 
@@ -156,7 +158,7 @@ function EventsContent() {
             type="button"
             onClick={() => {
               setCustomTag("all");
-              setSearch("");
+              setCustomSearch("");
               setPage(1);
             }}
             className="text-primary font-medium hover:underline"

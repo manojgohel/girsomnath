@@ -43,6 +43,7 @@ export function Logo({
       >
         <div className="flex items-center gap-1 min-w-0 overflow-hidden">
           <span
+            suppressHydrationWarning
             className={cn(
               "font-heading font-bold tracking-tight text-foreground truncate whitespace-nowrap",
               isSm ? "text-sm" : "text-base"
@@ -55,7 +56,7 @@ export function Logo({
           </Badge>
         </div>
         {showTagline && (
-          <span className="text-[10.5px] leading-tight text-muted-foreground truncate whitespace-nowrap">
+          <span suppressHydrationWarning className="text-[10.5px] leading-tight text-muted-foreground truncate whitespace-nowrap">
             {displayTagline}
           </span>
         )}

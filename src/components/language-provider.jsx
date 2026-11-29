@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import { translations } from "@/lib/i18n";
 
 const LanguageContext = createContext({
@@ -11,20 +11,29 @@ const LanguageContext = createContext({
   t: (section, key, fallback = "") => fallback || key,
 });
 
+function getClientLanguage() {
+  if (typeof window !== "undefined") {
+    const stored = localStorage.getItem("app_lang");
+    if (stored === "gu" || stored === "en") return stored;
+    const match = document.cookie.match(/(?:^|;\s*)app_lang=([^;]+)/);
+    if (match && (match[1] === "gu" || match[1] === "en")) return match[1];
+  }
+  return "gu";
+}
+
+function subscribe(callback) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
+
 export function LanguageProvider({ children }) {
-  const [language, setLanguageState] = useState(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("app_lang");
-      if (stored === "gu" || stored === "en") return stored;
-      const match = document.cookie.match(/(?:^|;\s*)app_lang=([^;]+)/);
-      if (match && (match[1] === "gu" || match[1] === "en")) return match[1];
-    }
-    return "gu";
-  });
+  const syncLang = useSyncExternalStore(subscribe, getClientLanguage, () => "gu");
+  const [overrideLang, setOverrideLang] = useState(null);
+  const language = overrideLang || syncLang || "gu";
 
   const setLanguage = useCallback((lang) => {
     const next = lang === "en" ? "en" : "gu";
-    setLanguageState(next);
+    setOverrideLang(next);
     if (typeof window !== "undefined") {
       localStorage.setItem("app_lang", next);
       document.cookie = `app_lang=${next}; path=/; max-age=31536000; SameSite=Lax`;

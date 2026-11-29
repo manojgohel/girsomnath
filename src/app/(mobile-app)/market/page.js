@@ -27,13 +27,15 @@ import { getApprovedMarketAction } from "@/actions/market-actions";
 function MarketContent() {
   const searchParams = useSearchParams();
   const paramType = searchParams.get("type");
+  const paramQ = searchParams.get("q");
   const { selectedTaluka } = useTaluka();
   const { isGujarati, t } = useLanguage();
 
-  const [search, setSearch] = useState("");
+  const [customSearch, setCustomSearch] = useState(null);
   const [customType, setCustomType] = useState(null);
   const [page, setPage] = useState(1);
 
+  const search = customSearch ?? (paramQ || "");
   const selectedType = customType ?? paramType ?? "all";
 
   const { data = { items: [], total: 0, totalPages: 1 }, isPending } = useQuery({
@@ -54,7 +56,7 @@ function MarketContent() {
   };
 
   const handleSearchChange = (val) => {
-    setSearch(val);
+    setCustomSearch(val);
     setPage(1);
   };
 
@@ -153,7 +155,7 @@ function MarketContent() {
             type="button"
             onClick={() => {
               setCustomType("all");
-              setSearch("");
+              setCustomSearch("");
               setPage(1);
             }}
             className="text-primary font-medium hover:underline"
