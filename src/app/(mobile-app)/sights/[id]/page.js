@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SIGHTS_DATA } from "@/lib/sights-data";
 import { ShareButton } from "@/components/share-button";
+import { ItemDetailSkeleton } from "@/components/page-skeletons";
 
 export function generateStaticParams() {
   return SIGHTS_DATA.map((entry) => ({
@@ -48,42 +49,43 @@ async function SightDetailContent({ params }) {
         />
       </div>
 
-      <div className="relative aspect-16/9 w-full overflow-hidden rounded-2xl border border-border/80 bg-muted/40 shadow-xs">
-        <Image
-          src={sight.image}
-          alt={sight.name}
-          fill
-          className="object-cover"
-          priority
-          sizes="(max-width: 768px) 100vw, 800px"
-        />
-        <div className="absolute top-2.5 left-2.5">
-          <Badge className="bg-background/90 text-foreground backdrop-blur-xs text-[10px] font-bold border-border/70 shadow-xs">
-            {sight.category}
-          </Badge>
-        </div>
-        <div className="absolute top-2.5 right-2.5">
-          <Badge className="bg-amber-500 text-white font-bold text-[10px] flex items-center gap-1 shadow-xs">
-            <Star className="size-3 fill-current" />
-            {sight.rating} ({sight.reviewsCount})
-          </Badge>
-        </div>
-      </div>
-
-      <Card className="p-4 border-border/80 bg-card shadow-xs space-y-3">
-        <div>
-          <h1 className="text-lg font-bold text-foreground leading-snug">
-            {sight.name}
-          </h1>
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
-            <MapPin className="size-3.5 text-primary shrink-0" />
-            <span>{sight.location}</span>
-            <span>•</span>
-            <Badge variant="outline" className="text-[10px]">
-              {sight.taluka}
+      <Card className="overflow-hidden border-border/80 bg-card shadow-xs p-0 gap-0">
+        <div className="relative aspect-16/9 w-full bg-muted/40 overflow-hidden">
+          <Image
+            src={sight.image}
+            alt={sight.name}
+            fill
+            className="object-cover"
+            priority
+            sizes="(max-width: 768px) 100vw, 800px"
+          />
+          <div className="absolute top-2.5 left-2.5">
+            <Badge className="bg-background/90 text-foreground backdrop-blur-xs text-[10px] font-bold border-border/70 shadow-xs">
+              {sight.category}
+            </Badge>
+          </div>
+          <div className="absolute top-2.5 right-2.5">
+            <Badge className="bg-amber-500 text-white font-bold text-[10px] flex items-center gap-1 shadow-xs">
+              <Star className="size-3 fill-current" />
+              {sight.rating} ({sight.reviewsCount})
             </Badge>
           </div>
         </div>
+
+        <div className="p-4 space-y-3">
+          <div>
+            <h1 className="text-lg font-bold text-foreground leading-snug">
+              {sight.name}
+            </h1>
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
+              <MapPin className="size-3.5 text-primary shrink-0" />
+              <span>{sight.location}</span>
+              <span>•</span>
+              <Badge variant="outline" className="text-[10px]">
+                {sight.taluka}
+              </Badge>
+            </div>
+          </div>
 
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/60 text-xs">
           <div className="flex items-center gap-2 rounded-xl bg-muted/30 p-2 border border-border/60">
@@ -111,6 +113,7 @@ async function SightDetailContent({ params }) {
         >
           <Navigation className="size-4" /> Get Directions on Google Maps
         </a>
+        </div>
       </Card>
 
       <Card className="p-4 border-border/80 bg-card shadow-xs space-y-2">
@@ -174,15 +177,7 @@ async function SightDetailContent({ params }) {
 
 export default function SightDetailPage({ params }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex flex-col space-y-3 px-3.5 py-4">
-          <div className="h-4 w-28 rounded-lg bg-muted animate-pulse" />
-          <div className="aspect-16/9 w-full rounded-2xl bg-muted animate-pulse" />
-          <div className="h-28 rounded-2xl bg-muted animate-pulse" />
-        </div>
-      }
-    >
+    <Suspense fallback={<ItemDetailSkeleton />}>
       <SightDetailContent params={params} />
     </Suspense>
   );

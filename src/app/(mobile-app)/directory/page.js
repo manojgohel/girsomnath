@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
+import { DirectoryCardSkeleton, DirectoryListSkeleton } from "@/components/page-skeletons";
 import {
   Search,
   X,
@@ -162,7 +163,13 @@ function DirectoryContent() {
         )}
       </div>
 
-      {data.items.length === 0 && !isPending ? (
+      {isPending && data.items.length === 0 ? (
+        <div className="space-y-2.5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <DirectoryCardSkeleton key={i} />
+          ))}
+        </div>
+      ) : data.items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-8 text-center bg-card/50">
           <p className="text-xs font-semibold text-muted-foreground">No approved listings found</p>
           <p className="text-[11px] text-muted-foreground/80 mt-1">
@@ -252,7 +259,7 @@ function DirectoryContent() {
 
 export default function DirectoryPage() {
   return (
-    <Suspense fallback={<div className="p-4 text-xs text-muted-foreground">Loading directory...</div>}>
+    <Suspense fallback={<DirectoryListSkeleton />}>
       <DirectoryContent />
     </Suspense>
   );

@@ -22,6 +22,7 @@ import { getMarketItemAction } from "@/actions/market-actions";
 import { getCurrentUserAction } from "@/actions/auth-actions";
 import { ContactActionButtons } from "@/components/contact-action-buttons";
 import { ShareButton } from "@/components/share-button";
+import { ItemDetailSkeleton } from "@/components/page-skeletons";
 
 export async function generateMetadata({ params }) {
   await connection();
@@ -84,19 +85,9 @@ export async function generateMetadata({ params }) {
   };
 }
 
-function MarketDetailSkeleton() {
-  return (
-    <div className="flex flex-col space-y-3.5 px-3.5 py-2 animate-pulse">
-      <div className="h-5 w-32 bg-muted/50 rounded-md" />
-      <div className="h-48 w-full bg-muted/40 rounded-2xl" />
-      <div className="h-36 w-full bg-muted/30 rounded-2xl" />
-    </div>
-  );
-}
-
 export default function MarketDetailPage({ params }) {
   return (
-    <Suspense fallback={<MarketDetailSkeleton />}>
+    <Suspense fallback={<ItemDetailSkeleton />}>
       <MarketDetailContent params={params} />
     </Suspense>
   );
@@ -186,8 +177,8 @@ async function MarketDetailContent({ params }) {
           </div>
         </div>
 
-        <Card className="overflow-hidden border-border/80 bg-card shadow-xs pt-0">
-          <div data-slot="card-image" className="relative aspect-[16/9] w-full overflow-hidden bg-muted/40 rounded-t-[min(var(--radius-4xl),24px)]">
+        <Card className="overflow-hidden border-border/80 bg-card shadow-xs p-0 gap-0">
+          <div data-slot="card-image" className="relative aspect-[16/9] w-full overflow-hidden bg-muted/40">
             <Image
               src={item.image || "/images/market/tractor.svg"}
               alt={item.title}

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
+import { ClassifiedCardSkeleton, ClassifiedsListSkeleton } from "@/components/page-skeletons";
 import {
   Megaphone,
   MapPin,
@@ -149,16 +150,23 @@ function ClassifiedsContent() {
         )}
       </div>
 
-      <div className="space-y-2.5">
-        {data.items.length === 0 && !isPending && (
-          <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 p-8 text-center space-y-2">
-            <FileQuestion className="size-8 mx-auto text-muted-foreground/60" />
-            <p className="text-xs font-semibold text-foreground">No classified ads found</p>
-            <p className="text-[11px] text-muted-foreground">
-              Try adjusting your search or category filter.
-            </p>
-          </div>
-        )}
+      {isPending && data.items.length === 0 ? (
+        <div className="space-y-2.5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <ClassifiedCardSkeleton key={i} />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {data.items.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 p-8 text-center space-y-2">
+              <FileQuestion className="size-8 mx-auto text-muted-foreground/60" />
+              <p className="text-xs font-semibold text-foreground">No classified ads found</p>
+              <p className="text-[11px] text-muted-foreground">
+                Try adjusting your search or category filter.
+              </p>
+            </div>
+          )}
 
         {data.items.map((ad) => (
           <Link
@@ -217,7 +225,8 @@ function ClassifiedsContent() {
             </div>
           </Link>
         ))}
-      </div>
+        </div>
+      )}
 
       {data.totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
@@ -250,13 +259,7 @@ function ClassifiedsContent() {
 
 export default function ClassifiedsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex items-center justify-center p-8 text-xs text-muted-foreground">
-          <Loader2 className="size-4 animate-spin mr-2" /> Loading classifieds...
-        </div>
-      }
-    >
+    <Suspense fallback={<ClassifiedsListSkeleton />}>
       <ClassifiedsContent />
     </Suspense>
   );

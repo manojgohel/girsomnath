@@ -26,6 +26,7 @@ import { getDirectoryItemAction } from "@/actions/directory-actions";
 import { getCurrentUserAction } from "@/actions/auth-actions";
 import { ContactActionButtons, ContactPhoneLink } from "@/components/contact-action-buttons";
 import { ShareButton } from "@/components/share-button";
+import { DirectoryItemDetailSkeleton } from "@/components/page-skeletons";
 
 export async function generateMetadata({ params }) {
   await connection();
@@ -102,19 +103,9 @@ export async function generateMetadata({ params }) {
   };
 }
 
-function DirectoryDetailSkeleton() {
-  return (
-    <div className="flex flex-col space-y-3.5 px-3.5 py-2 animate-pulse">
-      <div className="h-5 w-32 bg-muted/50 rounded-md" />
-      <div className="h-36 w-full bg-muted/40 rounded-2xl" />
-      <div className="h-44 w-full bg-muted/30 rounded-2xl" />
-    </div>
-  );
-}
-
 export default function DirectoryDetailPage({ params }) {
   return (
-    <Suspense fallback={<DirectoryDetailSkeleton />}>
+    <Suspense fallback={<DirectoryItemDetailSkeleton />}>
       <DirectoryDetailContent params={params} />
     </Suspense>
   );

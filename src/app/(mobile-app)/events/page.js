@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
+import { EventCardSkeleton, EventsListSkeleton } from "@/components/page-skeletons";
 import {
   Calendar,
   MapPin,
@@ -150,16 +151,23 @@ function EventsContent() {
         )}
       </div>
 
-      <div className="space-y-3">
-        {data.items.length === 0 && !isPending && (
-          <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 p-8 text-center space-y-2">
-            <CalendarDays className="size-8 mx-auto text-muted-foreground/60" />
-            <p className="text-xs font-semibold text-foreground">No events found</p>
-            <p className="text-[11px] text-muted-foreground">
-              Try adjusting your search or category filter.
-            </p>
-          </div>
-        )}
+      {isPending && data.items.length === 0 ? (
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <EventCardSkeleton key={i} />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {data.items.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 p-8 text-center space-y-2">
+              <CalendarDays className="size-8 mx-auto text-muted-foreground/60" />
+              <p className="text-xs font-semibold text-foreground">No events found</p>
+              <p className="text-[11px] text-muted-foreground">
+                Try adjusting your search or category filter.
+              </p>
+            </div>
+          )}
 
         {data.items.map((event) => (
           <Link
@@ -245,7 +253,8 @@ function EventsContent() {
             </div>
           </Link>
         ))}
-      </div>
+        </div>
+      )}
 
       {data.totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
@@ -280,9 +289,7 @@ function EventsContent() {
 
 export default function EventsPage() {
   return (
-    <Suspense
-      fallback={<div className="p-4 text-xs text-muted-foreground">Loading events...</div>}
-    >
+    <Suspense fallback={<EventsListSkeleton />}>
       <EventsContent />
     </Suspense>
   );
