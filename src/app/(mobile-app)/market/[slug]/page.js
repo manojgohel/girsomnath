@@ -21,6 +21,7 @@ import { Card } from "@/components/ui/card";
 import { getMarketItemAction } from "@/actions/market-actions";
 import { getCurrentUserAction } from "@/actions/auth-actions";
 import { ContactActionButtons } from "@/components/contact-action-buttons";
+import { ShareButton } from "@/components/share-button";
 
 export async function generateMetadata({ params }) {
   await connection();
@@ -177,6 +178,11 @@ async function MarketDetailContent({ params }) {
             >
               For {item.type}
             </Badge>
+            <ShareButton
+              title={`${item.title} (${item.price}) - Gir Somnath Marketplace`}
+              text={`Check out "${item.title}" for ${item.type} in ${item.location}, Gir Somnath`}
+              className="size-8 ml-0.5"
+            />
           </div>
         </div>
 

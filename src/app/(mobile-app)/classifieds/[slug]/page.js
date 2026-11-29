@@ -23,6 +23,7 @@ import { Card } from "@/components/ui/card";
 import { getClassifiedItemAction } from "@/actions/classified-actions";
 import { getCurrentUserAction } from "@/actions/auth-actions";
 import { ContactActionButtons } from "@/components/contact-action-buttons";
+import { ShareButton } from "@/components/share-button";
 
 export async function generateMetadata({ params }) {
   await connection();
@@ -177,6 +178,11 @@ async function ClassifiedDetailContent({ params }) {
             >
               {ad.tag}
             </Badge>
+            <ShareButton
+              title={`${ad.title} - Gir Somnath Classifieds`}
+              text={`Check out "${ad.title}" in ${ad.location}, Gir Somnath`}
+              className="size-8 ml-0.5"
+            />
           </div>
         </div>
 

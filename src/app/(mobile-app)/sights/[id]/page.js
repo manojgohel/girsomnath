@@ -16,6 +16,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SIGHTS_DATA } from "@/lib/sights-data";
+import { ShareButton } from "@/components/share-button";
 
 export function generateStaticParams() {
   return SIGHTS_DATA.map((entry) => ({
@@ -40,6 +41,11 @@ async function SightDetailContent({ params }) {
         >
           <ArrowLeft className="size-4" /> Back to Top Sights
         </Link>
+        <ShareButton
+          title={`${sight.name} - Gir Somnath Top Sights`}
+          text={`Explore ${sight.name} (${sight.category}) in ${sight.location}, Gir Somnath`}
+          className="size-8"
+        />
       </div>
 
       <div className="relative aspect-16/9 w-full overflow-hidden rounded-2xl border border-border/80 bg-muted/40 shadow-xs">

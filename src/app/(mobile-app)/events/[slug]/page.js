@@ -25,6 +25,7 @@ import { Card } from "@/components/ui/card";
 import { getEventItemAction } from "@/actions/event-actions";
 import { getCurrentUserAction } from "@/actions/auth-actions";
 import { ContactActionButtons } from "@/components/contact-action-buttons";
+import { ShareButton } from "@/components/share-button";
 
 export async function generateMetadata({ params }) {
   await connection();
@@ -203,6 +204,11 @@ async function EventDetailContent({ params }) {
             >
               {event.tag}
             </Badge>
+            <ShareButton
+              title={`${event.title} - Gir Somnath Events`}
+              text={`Join "${event.title}" at ${event.location}, Gir Somnath`}
+              className="size-8 ml-0.5"
+            />
           </div>
         </div>
 

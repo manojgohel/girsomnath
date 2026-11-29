@@ -25,6 +25,7 @@ import { Card } from "@/components/ui/card";
 import { getDirectoryItemAction } from "@/actions/directory-actions";
 import { getCurrentUserAction } from "@/actions/auth-actions";
 import { ContactActionButtons, ContactPhoneLink } from "@/components/contact-action-buttons";
+import { ShareButton } from "@/components/share-button";
 
 export async function generateMetadata({ params }) {
   await connection();
@@ -202,14 +203,11 @@ async function DirectoryDetailContent({ params }) {
           >
             <BookmarkPlus className="size-4 text-muted-foreground" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Share"
-            className="size-8 rounded-full"
-          >
-            <Share2 className="size-4 text-muted-foreground" />
-          </Button>
+          <ShareButton
+            title={`${item.name} - Gir Somnath Directory`}
+            text={`Check out ${item.name} (${item.category}) in ${locationStr}, Gir Somnath`}
+            className="size-8"
+          />
         </div>
       </div>
 
