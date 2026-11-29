@@ -20,8 +20,8 @@ export function PortalLayout({ children }) {
                 <div className="flex-1 w-full overflow-y-auto overscroll-contain pb-6 pt-1">
                   {children}
                 </div>
-                <MobileFooter />
               </TalukaProvider>
+              <MobileFooter />
               <div className="w-full h-[env(safe-area-inset-bottom)] bg-black shrink-0" />
             </div>
           </SidebarInset>
