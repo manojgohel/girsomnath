@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DIRECTORY_CATEGORIES } from "@/lib/constants";
 import { useTaluka } from "@/components/taluka-provider";
+import { useLanguage } from "@/components/language-provider";
 import { getApprovedDirectoryAction } from "@/actions/directory-actions";
 
 function DirectoryContent() {
@@ -33,6 +34,7 @@ function DirectoryContent() {
   const paramCategory = searchParams.get("category");
   const paramTaluka = searchParams.get("taluka");
   const { selectedTaluka: contextTaluka } = useTaluka();
+  const { isGujarati, t } = useLanguage();
 
   const [search, setSearch] = useState("");
   const [customCategory, setCustomCategory] = useState(null);
@@ -71,8 +73,8 @@ function DirectoryContent() {
   return (
     <div className="flex flex-col space-y-3.5 px-3.5 py-2">
       <PageHeader
-        title="Directory"
-        description="Local businesses, professionals, utilities, and services across Gir Somnath."
+        title={t("directory", "title", "Directory")}
+        description={t("directory", "subtitle", "Local businesses, professionals, utilities, and services across Gir Somnath.")}
         icon={PhoneCall}
         action={
           <Button
@@ -81,7 +83,7 @@ function DirectoryContent() {
             size="sm"
             className="h-8.5 rounded-full px-3.5 text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-sm gap-1"
           >
-            <Plus className="size-3.5" /> Add Contact
+            <Plus className="size-3.5" /> {t("directory", "addListing", "+ Add Contact")}
           </Button>
         }
       />
@@ -93,6 +95,7 @@ function DirectoryContent() {
             selectedCategory?.toLowerCase() === item.id.toLowerCase() ||
             selectedCategory?.toLowerCase() === item.label?.toLowerCase() ||
             (item.id.toLowerCase() === "all" && (!selectedCategory || selectedCategory.toLowerCase() === "all" || selectedCategory === "All Categories"));
+          const catLabel = t("directoryCategories", item.id, item.label);
 
           return (
             <button
@@ -115,7 +118,7 @@ function DirectoryContent() {
                   isSelected ? "text-foreground font-bold" : "text-foreground/90"
                 }`}
               >
-                {item.label}
+                {catLabel}
               </span>
             </button>
           );
@@ -126,7 +129,7 @@ function DirectoryContent() {
         <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
         <Input
           type="search"
-          placeholder="Search business, professional, or service..."
+          placeholder={t("directory", "searchPlaceholder", "Search business, professional, or service...")}
           value={search}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="h-10 pl-10 pr-9 rounded-2xl bg-card text-xs shadow-xs border-border/80 placeholder:text-muted-foreground/75 focus-visible:bg-card focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
@@ -145,7 +148,7 @@ function DirectoryContent() {
 
       <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5 pt-0.5">
         <span className="flex items-center gap-1.5">
-          Showing {data.items.length} of {data.total} Listings
+          {isGujarati ? `${data.total} સંપર્કોમાંથી ${data.items.length} દર્શાવે છે` : `Showing ${data.items.length} of ${data.total} Listings`}
           {isPending && <Loader2 className="size-3 animate-spin text-primary" />}
         </span>
         {hasActiveFilters && (
@@ -158,7 +161,7 @@ function DirectoryContent() {
             }}
             className="text-primary font-medium hover:underline"
           >
-            Clear Filters
+            {t("common", "showAll", "Clear Filters")}
           </button>
         )}
       </div>
@@ -235,11 +238,11 @@ function DirectoryContent() {
             disabled={page <= 1 || isPending}
             className="h-8 rounded-xl px-2.5 text-xs gap-1 border-border/80"
           >
-            <ChevronLeft className="size-3.5" /> Previous
+            <ChevronLeft className="size-3.5" /> {t("common", "previous", "Previous")}
           </Button>
 
           <span className="text-xs font-medium text-muted-foreground">
-            Page {data.page} of {data.totalPages}
+            {t("common", "page", "Page")} {data.page} {t("common", "of", "of")} {data.totalPages}
           </span>
 
           <Button
@@ -249,7 +252,7 @@ function DirectoryContent() {
             disabled={page >= data.totalPages || isPending}
             className="h-8 rounded-xl px-2.5 text-xs gap-1 border-border/80"
           >
-            Next <ChevronRight className="size-3.5" />
+            {t("common", "next", "Next")} <ChevronRight className="size-3.5" />
           </Button>
         </div>
       )}

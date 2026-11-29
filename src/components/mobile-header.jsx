@@ -12,10 +12,12 @@ import {
   LogIn,
   PlusCircle,
   MapPin,
-  Check
+  Check,
+  Languages
 } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { useTaluka, TALUKAS_LIST } from "./taluka-provider";
+import { useLanguage } from "./language-provider";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +44,7 @@ export function MobileHeader() {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const { selectedTaluka, isPickerOpen, setIsPickerOpen, selectTaluka } = useTaluka();
+  const { language, isGujarati, toggleLanguage, t } = useLanguage();
   const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
@@ -53,6 +56,7 @@ export function MobileHeader() {
   }, []);
 
   const isFiltered = selectedTaluka && selectedTaluka !== "All Talukas";
+  const displayTaluka = t("talukas", selectedTaluka, selectedTaluka);
 
   const handleProfileClick = () => {
     if (currentUser) {
@@ -85,8 +89,20 @@ export function MobileHeader() {
             >
               <MapPin className={`size-3.5 shrink-0 ${isFiltered ? "text-primary" : "text-muted-foreground"}`} />
               <span className="max-w-[70px] truncate text-[11px]">
-                {selectedTaluka}
+                {displayTaluka}
               </span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={toggleLanguage}
+              aria-label="Toggle language"
+              className="h-8 px-2 rounded-full border-border/80 bg-muted/40 text-[11px] font-bold text-foreground hover:bg-muted transition-all"
+            >
+              <Languages className="size-3 text-primary mr-1" />
+              <span>{isGujarati ? "EN" : "ગુ"}</span>
             </Button>
 
             <Button
@@ -130,16 +146,19 @@ export function MobileHeader() {
         <SheetContent side="bottom" className="rounded-t-2xl p-4 sm:max-w-md mx-auto">
           <SheetHeader className="p-0 pb-3">
             <SheetTitle className="text-sm font-bold flex items-center gap-1.5">
-              <MapPin className="size-4 text-primary" /> Select Taluka
+              <MapPin className="size-4 text-primary" /> {t("common", "selectTaluka", "Select Taluka")}
             </SheetTitle>
             <SheetDescription className="text-xs">
-              Choose a taluka to filter directory, services, and district updates.
+              {isGujarati
+                ? "ડિરેક્ટરી, સેવાઓ અને જિલ્લા અપડેટ્સ ફિલ્ટર કરવા માટે તાલુકો પસંદ કરો."
+                : "Choose a taluka to filter directory, services, and district updates."}
             </SheetDescription>
           </SheetHeader>
 
           <div className="grid grid-cols-2 gap-2 pt-1 pb-2">
             {TALUKAS_LIST.map((taluka) => {
               const active = selectedTaluka === taluka.name || selectedTaluka === taluka.id;
+              const talukaLabel = t("talukas", taluka.name, taluka.name);
               return (
                 <Button
                   key={taluka.id}
@@ -153,7 +172,7 @@ export function MobileHeader() {
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     <MapPin className={`size-3.5 shrink-0 ${active ? "text-primary-foreground" : "text-muted-foreground"}`} />
-                    <span className="truncate">{taluka.name}</span>
+                    <span className="truncate">{talukaLabel}</span>
                   </span>
                   {active && <Check className="size-3.5 shrink-0" />}
                 </Button>

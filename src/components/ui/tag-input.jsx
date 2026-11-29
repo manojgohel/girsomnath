@@ -4,14 +4,18 @@ import * as React from "react";
 import { Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/language-provider";
 
 export function TagInput({
   value = [],
   onChange,
-  placeholder = "Add service or skill...",
+  placeholder,
   className = "",
-  buttonText = "Add",
+  buttonText,
 }) {
+  const { isGujarati } = useLanguage();
+  const defaultPlaceholder = placeholder || (isGujarati ? "સેવા અથવા વિશેષતા ઉમેરો..." : "Add service or skill...");
+  const defaultButtonText = buttonText || (isGujarati ? "ઉમેરો" : "Add");
   const [inputValue, setInputValue] = React.useState("");
 
   const tags = React.useMemo(() => {
@@ -64,7 +68,7 @@ export function TagInput({
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={defaultPlaceholder}
           className="h-9.5 rounded-xl text-xs bg-muted/30 border-border/70 flex-1"
         />
         <Button
@@ -75,7 +79,7 @@ export function TagInput({
           className="h-9.5 rounded-xl px-3.5 text-xs font-semibold gap-1 shrink-0"
         >
           <Plus className="size-3.5" />
-          <span>{buttonText}</span>
+          <span>{defaultButtonText}</span>
         </Button>
       </div>
 

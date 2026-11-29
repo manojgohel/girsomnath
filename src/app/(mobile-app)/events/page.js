@@ -22,12 +22,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EVENTS_MENU } from "@/lib/constants";
 import { useTaluka } from "@/components/taluka-provider";
+import { useLanguage } from "@/components/language-provider";
 import { getApprovedEventsAction } from "@/actions/event-actions";
 
 function EventsContent() {
   const searchParams = useSearchParams();
   const paramTag = searchParams.get("tag");
   const { selectedTaluka } = useTaluka();
+  const { isGujarati, t } = useLanguage();
 
   const [search, setSearch] = useState("");
   const [customTag, setCustomTag] = useState(null);
@@ -60,8 +62,8 @@ function EventsContent() {
   return (
     <div className="flex flex-col space-y-3.5 px-3.5 py-2">
       <PageHeader
-        title="Events"
-        description="Cultural festivals, exhibitions, agro meets, and local gatherings."
+        title={t("events", "title", "Events")}
+        description={t("events", "subtitle", "Cultural festivals, exhibitions, agro meets, and local gatherings.")}
         icon={Calendar}
         action={
           <Button
@@ -70,7 +72,7 @@ function EventsContent() {
             size="sm"
             className="h-8.5 rounded-full px-3.5 text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-sm gap-1"
           >
-            <Plus className="size-3.5" /> Submit Event
+            <Plus className="size-3.5" /> {t("events", "addEvent", "+ Submit Event")}
           </Button>
         }
       />
@@ -81,6 +83,19 @@ function EventsContent() {
           const isSelected =
             selectedTag?.toLowerCase() === item.id.toLowerCase() ||
             (item.id.toLowerCase() === "all" && (!selectedTag || selectedTag.toLowerCase() === "all"));
+          const label = isGujarati
+            ? item.id === "all"
+              ? "બધા"
+              : item.id === "festival"
+              ? "ઉત્સવો"
+              : item.id === "cultural"
+              ? "સાંસ્કૃતિક"
+              : item.id === "religious"
+              ? "ધાર્મિક"
+              : item.id === "agro"
+              ? "કૃષિ મેળો"
+              : item.label
+            : item.label;
 
           return (
             <button
@@ -103,7 +118,7 @@ function EventsContent() {
                   isSelected ? "text-foreground font-bold" : "text-foreground/90"
                 }`}
               >
-                {item.label}
+                {label}
               </span>
             </button>
           );
@@ -114,7 +129,7 @@ function EventsContent() {
         <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
         <Input
           type="search"
-          placeholder="Search events, venues or themes..."
+          placeholder={t("events", "searchPlaceholder", "Search events, venues or themes...")}
           value={search}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="h-10 pl-10 pr-9 rounded-2xl bg-card text-xs shadow-xs border-border/80 placeholder:text-muted-foreground/75 focus-visible:bg-card focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
@@ -134,7 +149,7 @@ function EventsContent() {
       <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5 pt-0.5">
         <span className="flex items-center gap-1.5">
           {isPending && <Loader2 className="size-3 animate-spin text-primary" />}
-          <span>Showing {data.total} Events</span>
+          <span>{isGujarati ? `${data.total} કાર્યક્રમો દર્શાવે છે` : `Showing ${data.total} Events`}</span>
         </span>
         {(selectedTag !== "all" || search) && (
           <button
@@ -146,7 +161,7 @@ function EventsContent() {
             }}
             className="text-primary font-medium hover:underline"
           >
-            Show All
+            {t("common", "showAll", "Show All")}
           </button>
         )}
       </div>

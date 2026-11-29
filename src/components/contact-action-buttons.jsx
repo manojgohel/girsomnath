@@ -14,12 +14,13 @@ import {
 } from "@/components/ui/sheet";
 import { sendOtpAction, verifyOtpAction, getCurrentUserAction } from "@/actions/auth-actions";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/language-provider";
 
 export function ContactActionButtons({
   phone,
   whatsapp,
-  callLabel = "Call",
-  whatsappLabel = "WhatsApp",
+  callLabel,
+  whatsappLabel,
   whatsappMessage,
   initialUser = null,
   layout = "grid",
@@ -30,6 +31,9 @@ export function ContactActionButtons({
   title,
   children,
 }) {
+  const { isGujarati, t } = useLanguage();
+  const effectiveCallLabel = callLabel || t("common", "call", "Call");
+  const effectiveWhatsappLabel = whatsappLabel || t("common", "whatsapp", "WhatsApp");
   const queryClient = useQueryClient();
   const { data: user = initialUser } = useQuery({
     queryKey: ["currentUser"],
@@ -151,7 +155,7 @@ export function ContactActionButtons({
             )}
           >
             <Phone className={cn(isGrid ? "size-3.5 mr-1.5" : "size-3.5")} />
-            <span>{callLabel}</span>
+            <span>{effectiveCallLabel}</span>
           </Button>
         )}
 
@@ -173,7 +177,7 @@ export function ContactActionButtons({
                 isGrid ? "size-3.5 mr-1.5 text-emerald-600 dark:text-emerald-400" : "size-3.5"
               )}
             />
-            <span>{whatsappLabel}</span>
+            <span>{effectiveWhatsappLabel}</span>
           </Button>
         ) : (
           isGrid && (
@@ -183,7 +187,7 @@ export function ContactActionButtons({
               variant="outline"
               className="h-10 rounded-xl text-xs font-semibold opacity-50"
             >
-              <MessageCircle className="size-3.5 mr-1.5" /> {whatsappLabel}
+              <MessageCircle className="size-3.5 mr-1.5" /> {effectiveWhatsappLabel}
             </Button>
           )
         )}
@@ -202,10 +206,12 @@ export function ContactActionButtons({
               </div>
               <div>
                 <SheetTitle className="text-base font-bold text-foreground">
-                  Sign In to Contact
+                  {isGujarati ? "સંપર્ક કરવા લૉગિન કરો" : "Sign In to Contact"}
                 </SheetTitle>
                 <SheetDescription className="text-xs text-muted-foreground">
-                  {title ? `Verify mobile to contact for "${title}"` : "Please sign in with mobile number to connect directly"}
+                  {isGujarati
+                    ? (title ? `"${title}" માટે સંપર્ક કરવા મોબાઇલ નંબર ચકાસો` : "સીધો સંપર્ક કરવા મોબાઇલ નંબરથી લૉગિન કરો")
+                    : (title ? `Verify mobile to contact for "${title}"` : "Please sign in with mobile number to connect directly")}
                 </SheetDescription>
               </div>
             </div>

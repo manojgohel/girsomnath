@@ -2,6 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/components/language-provider";
 
 export function DateRangeInput({
   value = "",
@@ -9,6 +10,7 @@ export function DateRangeInput({
   className = "",
   required = false,
 }) {
+  const { isGujarati } = useLanguage();
   const parts = (value || "").split(" - ").map((p) => p.trim());
   const startDate = parts[0] || "";
   const endDate = parts[1] || "";
@@ -30,7 +32,7 @@ export function DateRangeInput({
       <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-muted/20 p-1.5 sm:p-2">
         <div className="flex-1 min-w-0">
           <span className="block text-[10px] font-semibold text-muted-foreground uppercase px-1 mb-1">
-            Start Date
+            {isGujarati ? "શરૂઆત તારીખ" : "Start Date"}
           </span>
           <Input
             type="date"
@@ -47,7 +49,7 @@ export function DateRangeInput({
 
         <div className="flex-1 min-w-0">
           <span className="block text-[10px] font-semibold text-muted-foreground uppercase px-1 mb-1">
-            End Date
+            {isGujarati ? "અંત તારીખ" : "End Date"}
           </span>
           <Input
             type="date"

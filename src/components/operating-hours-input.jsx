@@ -9,6 +9,7 @@ import {
   ComboboxItem,
 } from "@/components/ui/combobox";
 import { DEFAULT_OPERATING_HOURS } from "@/lib/constants";
+import { useLanguage } from "@/components/language-provider";
 
 const HOURLY_TIMES = [
   "12:00 AM",
@@ -53,6 +54,7 @@ export function OperatingHoursInput({
   onChange,
   className = "",
 }) {
+  const { isGujarati } = useLanguage();
   const { start, end } = parseTimeRange(value || DEFAULT_OPERATING_HOURS);
 
   const handleStartChange = (val) => {
@@ -101,7 +103,7 @@ export function OperatingHoursInput({
           </div>
 
           <span className="text-[11px] font-bold text-muted-foreground uppercase px-1 select-none shrink-0">
-            TO
+            {isGujarati ? "થી" : "TO"}
           </span>
 
           <div className="flex-1 min-w-0">
@@ -133,7 +135,7 @@ export function OperatingHoursInput({
       </div>
 
       <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5 pt-0.5">
-        <span>Operating format:</span>
+        <span>{isGujarati ? "સમય ફોર્મેટ:" : "Operating format:"}</span>
         <span className="font-mono font-bold text-xs text-foreground bg-muted/60 px-2 py-0.5 rounded-md border border-border/70">
           {currentFormatted}
         </span>

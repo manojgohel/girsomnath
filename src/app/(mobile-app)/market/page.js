@@ -21,12 +21,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MARKET_MENU } from "@/lib/constants";
 import { useTaluka } from "@/components/taluka-provider";
+import { useLanguage } from "@/components/language-provider";
 import { getApprovedMarketAction } from "@/actions/market-actions";
 
 function MarketContent() {
   const searchParams = useSearchParams();
   const paramType = searchParams.get("type");
   const { selectedTaluka } = useTaluka();
+  const { isGujarati, t } = useLanguage();
 
   const [search, setSearch] = useState("");
   const [customType, setCustomType] = useState(null);
@@ -59,8 +61,8 @@ function MarketContent() {
   return (
     <div className="flex flex-col space-y-3.5 px-3.5 py-2">
       <PageHeader
-        title="Marketplace"
-        description="Buy, sell, and rent equipment, properties, vehicles, and goods."
+        title={t("market", "title", "Marketplace")}
+        description={t("market", "subtitle", "Buy, sell, and rent equipment, properties, vehicles, and goods.")}
         icon={ShoppingBag}
         action={
           <Button
@@ -69,7 +71,7 @@ function MarketContent() {
             size="sm"
             className="h-8.5 rounded-full px-3.5 text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-sm gap-1"
           >
-            <Plus className="size-3.5" /> Post Item
+            <Plus className="size-3.5" /> {t("market", "postItem", "+ Post Item")}
           </Button>
         }
       />
@@ -80,6 +82,17 @@ function MarketContent() {
           const isSelected =
             selectedType?.toLowerCase() === item.id.toLowerCase() ||
             (item.id.toLowerCase() === "all" && (!selectedType || selectedType.toLowerCase() === "all"));
+          const label = isGujarati
+            ? item.id === "all"
+              ? "બધા"
+              : item.id === "sell"
+              ? "વેચાણ"
+              : item.id === "rent"
+              ? "ભાડે"
+              : item.id === "buy"
+              ? "ખરીદી"
+              : item.label
+            : item.label;
 
           return (
             <button
@@ -102,7 +115,7 @@ function MarketContent() {
                   isSelected ? "text-foreground font-bold" : "text-foreground/90"
                 }`}
               >
-                {item.label}
+                {label}
               </span>
             </button>
           );
@@ -113,7 +126,7 @@ function MarketContent() {
         <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
         <Input
           type="search"
-          placeholder="Search items, equipment or property..."
+          placeholder={t("market", "searchPlaceholder", "Search items, equipment or property...")}
           value={search}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="h-10 pl-10 pr-9 rounded-2xl bg-card text-xs shadow-xs border-border/80 placeholder:text-muted-foreground/75 focus-visible:bg-card focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
@@ -133,7 +146,7 @@ function MarketContent() {
       <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5 pt-0.5">
         <span className="flex items-center gap-1.5">
           {isPending && <Loader2 className="size-3 animate-spin text-primary" />}
-          <span>Showing {data.total} Items</span>
+          <span>{isGujarati ? `${data.total} લિસ્ટિંગ દર્શાવે છે` : `Showing ${data.total} Items`}</span>
         </span>
         {(selectedType !== "all" || search) && (
           <button
@@ -145,7 +158,7 @@ function MarketContent() {
             }}
             className="text-primary font-medium hover:underline"
           >
-            Show All
+            {t("common", "showAll", "Show All")}
           </button>
         )}
       </div>

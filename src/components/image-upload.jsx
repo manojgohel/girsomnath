@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { UploadCloud, X, Loader2, ImagePlus } from "lucide-react";
 import { uploadImageAction } from "@/actions/upload-actions";
+import { useLanguage } from "@/components/language-provider";
 
 export function ImageUpload({
   value = [],
@@ -11,14 +12,18 @@ export function ImageUpload({
   multiple = true,
   maxFiles = 10,
   folder = "girsomnath",
-  label = "Upload Photos",
-  description = "PNG, JPG or WEBP up to 10MB",
+  label,
+  description,
   className = "",
   disabled = false,
 }) {
+  const { isGujarati } = useLanguage();
   const [uploading, setUploading] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState("");
   const inputRef = React.useRef(null);
+
+  const defaultLabel = label || (isGujarati ? "ફોટા અપલોડ કરો" : "Upload Photos");
+  const defaultDesc = description || (isGujarati ? "PNG, JPG અથવા WEBP (૧૦MB સુધી)" : "PNG, JPG or WEBP up to 10MB");
 
   const images = React.useMemo(() => {
     if (Array.isArray(value)) return value.filter(Boolean);
@@ -126,7 +131,7 @@ export function ImageUpload({
 
               {idx === 0 && multiple && (
                 <span className="absolute bottom-1 left-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider backdrop-blur-xs select-none">
-                  Cover
+                  {isGujarati ? "મુખ્ય" : "Cover"}
                 </span>
               )}
 
@@ -154,7 +159,7 @@ export function ImageUpload({
               ) : (
                 <>
                   <ImagePlus className="size-5 mb-0.5 text-muted-foreground" />
-                  <span className="text-[10px] font-semibold">Add More</span>
+                  <span className="text-[10px] font-semibold">{isGujarati ? "વધુ ઉમેરો" : "Add More"}</span>
                 </>
               )}
             </button>
@@ -175,15 +180,15 @@ export function ImageUpload({
             <div className="flex flex-col items-center justify-center py-2">
               <Loader2 className="size-7 text-primary animate-spin mb-1.5" />
               <p className="text-xs font-semibold text-foreground">
-                Uploading to Cloudinary...
+                {isGujarati ? "ફોટો અપલોડ થઈ રહ્યો છે..." : "Uploading image..."}
               </p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Please wait a moment</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{isGujarati ? "કૃપા કરી રાહ જુઓ" : "Please wait a moment"}</p>
             </div>
           ) : (
             <>
               <UploadCloud className="mx-auto size-7 text-muted-foreground/80 mb-1" />
-              <p className="text-xs font-semibold text-foreground">{label}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{description}</p>
+              <p className="text-xs font-semibold text-foreground">{defaultLabel}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{defaultDesc}</p>
             </>
           )}
         </div>

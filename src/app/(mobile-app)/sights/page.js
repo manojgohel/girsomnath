@@ -18,10 +18,12 @@ import { Badge } from "@/components/ui/badge";
 import { SIGHTS_DATA } from "@/lib/sights-data";
 import { SIGHTS_CATEGORIES as CATEGORIES } from "@/lib/constants";
 import { useTaluka } from "@/components/taluka-provider";
+import { useLanguage } from "@/components/language-provider";
 
 export default function SightsPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const { selectedTaluka } = useTaluka();
+  const { isGujarati, t } = useLanguage();
 
   const filtered = SIGHTS_DATA.filter((sight) => {
     if (selectedTaluka && selectedTaluka !== "all") {
@@ -42,16 +44,28 @@ export default function SightsPage() {
   return (
     <div className="flex flex-col space-y-3.5 px-3.5 py-2">
       <PageHeader
-        title="Top Sights & Attractions"
-        description="Must-visit destinations, temples, wildlife sanctuaries & beaches across Gir Somnath."
+        title={t("sights", "title", "Top Sights & Attractions")}
+        description={t("sights", "subtitle", "Must-visit destinations, temples, wildlife sanctuaries & beaches across Gir Somnath.")}
         icon={Compass}
       />
 
       <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
         {CATEGORIES.map((cat) => {
           const catId = typeof cat === "string" ? cat : cat.id;
-          const catName = typeof cat === "string" ? cat : cat.name;
           const isSelected = selectedCategory.toLowerCase() === catId.toLowerCase();
+          const catName = isGujarati
+            ? catId === "all"
+              ? "બધા"
+              : catId === "pilgrimage"
+              ? "યાત્રાધામ"
+              : catId === "wildlife"
+              ? "વન્યજીવ"
+              : catId === "beach"
+              ? "દરિયાકિનારા"
+              : catId === "culture"
+              ? "સંસ્કૃતિ"
+              : typeof cat === "string" ? cat : cat.name
+            : typeof cat === "string" ? cat : cat.name;
 
           return (
             <button

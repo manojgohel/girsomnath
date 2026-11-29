@@ -21,6 +21,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { PwaInstallBanner } from "@/components/pwa-install-banner";
+import { useLanguage } from "@/components/language-provider";
 import {
   TALUKAS,
   CULTURAL_STATS,
@@ -29,6 +30,31 @@ import {
 } from "@/lib/constants";
 
 export default function Home() {
+  const { isGujarati, t } = useLanguage();
+
+  const MODULE_TRANSLATIONS = [
+    {
+      title: t("nav", "directory", "Directory"),
+      desc: t("home", "directoryDesc", "Find local citizens, businesses, doctors and services"),
+      badge: isGujarati ? "સ્થાનિક વ્યવસાય" : "Vyapar",
+    },
+    {
+      title: t("nav", "events", "Events"),
+      desc: t("home", "eventsDesc", "Fairs, festivals and cultural events across the district"),
+      badge: isGujarati ? "ઉત્સવો" : "Utsav",
+    },
+    {
+      title: t("nav", "market", "Market"),
+      desc: t("home", "marketDesc", "Buy & sell tractors, vehicles, crops and agricultural land"),
+      badge: isGujarati ? "બજાર" : "Mandi",
+    },
+    {
+      title: t("nav", "classifieds", "Classifieds"),
+      desc: t("home", "classifiedsDesc", "Local jobs, rentals, real estate and essential services"),
+      badge: isGujarati ? "જાહેરાત" : "Rojgar",
+    },
+  ];
+
   return (
     <div className="flex flex-col space-y-4 px-3.5 py-2.5">
       <PwaInstallBanner />
@@ -46,10 +72,10 @@ export default function Home() {
                 </span>
               </div>
               <h1 className="text-sm font-bold text-foreground mt-1 truncate">
-                Welcome to Gir Somnath
+                {t("home", "welcomeTitle", "Welcome to Gir Somnath")}
               </h1>
               <span className="text-[10px] text-muted-foreground mt-0.5">
-                Land of Somnath Jyotirlinga, Gir Kesar Mango & Asiatic Lions
+                {t("home", "welcomeSubtitle", "Land of Somnath Jyotirlinga, Gir Kesar Mango & Asiatic Lions")}
               </span>
             </div>
           </div>
@@ -64,11 +90,11 @@ export default function Home() {
           <div className="flex items-center gap-1.5">
             <span className="flex size-2 rounded-full bg-amber-600" />
             <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-              Saurashtra Heritage & Gateway
+              {t("home", "saurashtraHeritage", "Saurashtra Heritage & Gateway")}
             </span>
           </div>
           <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-800 dark:text-amber-300 font-semibold bg-amber-500/10">
-            पवित्र भूमि
+            {t("home", "sacredLand", "पવિત્ર ભૂમિ")}
           </Badge>
         </div>
 
@@ -82,7 +108,7 @@ export default function Home() {
             </Badge>
           </div>
           <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-            Civic and cultural gateway connecting local vyapar, cultural events, agricultural mandis, and travel guides.
+            {t("home", "portalDesc", "Civic and cultural gateway connecting local vyapar, cultural events, agricultural mandis, and travel guides.")}
           </p>
         </div>
 
@@ -108,9 +134,9 @@ export default function Home() {
         <div className="border-t border-border/60 pt-1.5 space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[10.5px] font-semibold text-foreground flex items-center gap-1">
-              <MapPin className="size-3 text-amber-600 dark:text-amber-400" /> Administrative Talukas
+              <MapPin className="size-3 text-amber-600 dark:text-amber-400" /> {t("home", "talukasTitle", "Administrative Talukas")}
             </span>
-            <span className="text-[9.5px] text-muted-foreground font-medium">6 Talukas</span>
+            <span className="text-[9.5px] text-muted-foreground font-medium">{t("home", "talukasCount", "6 Talukas")}</span>
           </div>
           <div className="flex flex-wrap gap-1">
             {TALUKAS.map((taluka) => (
@@ -119,7 +145,7 @@ export default function Home() {
                 href={`/directory?taluka=${encodeURIComponent(taluka.name)}`}
                 className="inline-flex items-center gap-1 rounded-lg border border-amber-600/30 bg-amber-500/5 px-2 py-0.5 text-[10.5px] font-semibold text-foreground transition-all hover:bg-amber-500/15 hover:border-amber-600/50 active:scale-95 shadow-2xs"
               >
-                <span>{taluka.name}</span>
+                <span>{t("talukas", taluka.name, taluka.name)}</span>
               </Link>
             ))}
           </div>
@@ -129,14 +155,18 @@ export default function Home() {
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
           <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-            <Sparkles className="size-3.5 text-amber-600" /> District Services
+            <Sparkles className="size-3.5 text-amber-600" /> {t("home", "districtServices", "District Services")}
           </span>
-          <span className="text-[10px] text-muted-foreground font-medium">Core Portals</span>
+          <span className="text-[10px] text-muted-foreground font-medium">{t("home", "corePortals", "Core Portals")}</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
           {MAIN_MODULES.map((item, idx) => {
             const Icon = item.icon;
+            const trans = MODULE_TRANSLATIONS[idx] || {};
+            const title = trans.title || item.title;
+            const desc = trans.desc || item.desc;
+            const badge = trans.badge || item.badge;
             return (
               <Link
                 key={idx}
@@ -149,22 +179,22 @@ export default function Home() {
                       <Icon className={`size-5 stroke-[2.2] ${item.iconColor}`} />
                     </div>
                     <Badge variant="secondary" className="text-[9px] px-1.5 py-0 font-bold bg-background/90 border border-amber-500/30 text-amber-800 dark:text-amber-300">
-                      {item.badge}
+                      {badge}
                     </Badge>
                   </div>
 
                   <div>
                     <h3 className="text-xs font-bold text-foreground group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors flex items-center gap-1">
-                      {item.title}
+                      {title}
                     </h3>
                     <p className="text-[10.5px] text-muted-foreground mt-0.5 leading-snug line-clamp-2">
-                      {item.desc}
+                      {desc}
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-2.5 pt-2 border-t border-border/50 flex items-center justify-between text-[10px] font-semibold text-muted-foreground group-hover:text-foreground">
-                  <span>Open Section</span>
+                  <span>{t("common", "viewAll", "View Section")}</span>
                   <ArrowUpRight className="size-3 text-muted-foreground group-hover:text-amber-600 transition-colors" />
                 </div>
               </Link>
@@ -183,14 +213,14 @@ export default function Home() {
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-bold text-foreground">
-                    Top Sights & Attractions
+                    {t("home", "sightsTitle", "Top Sights & Attractions")}
                   </span>
                   <Badge className="bg-amber-600 text-white text-[9px] px-1.5 py-0 font-bold">
                     <Sparkles className="size-2.5 mr-0.5" /> Guide
                   </Badge>
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                  Somnath Jyotirlinga, Gir Lion Safari, Triveni Sangam & Beaches
+                  {t("home", "sightsSubtitle", "Somnath Temple, Sasan Gir Wildlife Sanctuary & Beaches")}
                 </p>
               </div>
             </div>
@@ -209,13 +239,13 @@ export default function Home() {
             </div>
             <div>
               <h3 className="text-xs font-bold text-foreground leading-none">
-                Emergency & Helplines
+                {t("common", "emergency", "Emergency & Helplines")}
               </h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Direct 24/7 Citizen Assistance</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{isGujarati ? "૨૪/૭ નાગરિક આપાતકાલીન સેવા" : "Direct 24/7 Citizen Assistance"}</p>
             </div>
           </div>
           <Badge variant="outline" className="text-[9px] border-border/70 font-semibold bg-muted/40">
-            24x7 Free
+            {isGujarati ? "૨૪x૭ મફત" : "24x7 Free"}
           </Badge>
         </div>
 
@@ -247,9 +277,11 @@ export default function Home() {
             </div>
             <div>
               <h3 className="text-xs font-bold text-foreground leading-none">
-                District Interactive Map
+                {t("home", "interactiveMap", "District Interactive Map")}
               </h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Explore Coastal Saurashtra Region</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">
+                {t("home", "exploreRegion", "Explore Coastal Saurashtra Region")}
+              </p>
             </div>
           </div>
           <a
@@ -258,7 +290,7 @@ export default function Home() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 hover:underline"
           >
-            Full Map <ExternalLink className="size-3" />
+            {t("home", "fullMap", "Full Map")} <ExternalLink className="size-3" />
           </a>
         </div>
         <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border/70 bg-muted/40 shadow-inner">
@@ -274,14 +306,14 @@ export default function Home() {
       </Card>
 
       <p className="text-[10px] text-center text-muted-foreground leading-relaxed px-2">
-        Gir Somnath.in is an independent community portal and is not an official government website or affiliated with any government department, entity, or scheme. It is an informational directory and utility platform for the citizens of Gir Somnath district.
+        {t("home", "footerWarning", "Gir Somnath.in is an independent community portal and is not an official government website or affiliated with any government department, entity, or scheme. It is an informational directory and utility platform for the citizens of Gir Somnath district.")}
       </p>
 
       <div className="-mx-3.5 -mb-4 overflow-hidden pt-2">
         <div className="relative aspect-[4.4/1] w-full">
           <Image
             src="/images/footer-image-gir-somnath.png"
-            alt="Gir Somnath Heritage Panorama"
+            alt={isGujarati ? "ગીર સોમનાથ ધરોહર પેનોરમા" : "Gir Somnath Heritage Panorama"}
             fill
             className="object-cover object-bottom"
             sizes="(max-width: 768px) 100vw, 450px"

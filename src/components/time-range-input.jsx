@@ -8,6 +8,7 @@ import {
   ComboboxList,
   ComboboxItem,
 } from "@/components/ui/combobox";
+import { useLanguage } from "@/components/language-provider";
 
 const HOURLY_TIMES = [
   "06:00 AM",
@@ -44,6 +45,7 @@ export function TimeRangeInput({
   onChange,
   className = "",
 }) {
+  const { isGujarati } = useLanguage();
   const { start, end } = parseTimeRange(value);
 
   const handleStartChange = (val) => {
@@ -63,7 +65,7 @@ export function TimeRangeInput({
       <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-muted/20 p-1.5 sm:p-2">
         <div className="flex-1 min-w-0">
           <span className="block text-[10px] font-semibold text-muted-foreground uppercase px-1 mb-1">
-            Start Time
+            {isGujarati ? "શરૂઆત સમય" : "Start Time"}
           </span>
           <Combobox
             items={HOURLY_TIMES}
@@ -96,7 +98,7 @@ export function TimeRangeInput({
 
         <div className="flex-1 min-w-0">
           <span className="block text-[10px] font-semibold text-muted-foreground uppercase px-1 mb-1">
-            End Time
+            {isGujarati ? "અંત સમય" : "End Time"}
           </span>
           <Combobox
             items={HOURLY_TIMES}

@@ -5,10 +5,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { MOBILE_NAV_ITEMS as NAV_ITEMS } from "@/lib/constants";
+import { useLanguage } from "./language-provider";
+
+const NAV_KEYS = {
+  "/": "home",
+  "/directory": "directory",
+  "/events": "events",
+  "/market": "market",
+  "/classifieds": "classifieds",
+};
+
+const DEFAULT_GU_LABELS = {
+  "/": "હોમ",
+  "/directory": "ડિરેક્ટરી",
+  "/events": "ઇવેન્ટ્સ",
+  "/market": "બજાર",
+  "/classifieds": "જાહેરાતો",
+};
 
 function MobileFooterContent() {
   const pathname = usePathname();
   const currentPath = pathname || "";
+  const { t } = useLanguage();
 
   return (
     <nav aria-label="Mobile Navigation" className="grid h-16 w-full grid-cols-5 items-center px-1.5">
@@ -18,6 +36,8 @@ function MobileFooterContent() {
           item.href === "/"
             ? currentPath === "/"
             : currentPath.startsWith(item.href);
+        const navKey = NAV_KEYS[item.href] || "home";
+        const label = t("nav", navKey, item.label);
 
         return (
           <Link
@@ -51,7 +71,7 @@ function MobileFooterContent() {
                 isActive ? "font-semibold text-primary" : "font-medium"
               )}
             >
-              {item.label}
+              {label}
             </span>
           </Link>
         );
@@ -65,6 +85,7 @@ function MobileFooterFallback() {
     <nav aria-label="Mobile Navigation" className="grid h-16 w-full grid-cols-5 items-center px-1.5">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
+        const label = DEFAULT_GU_LABELS[item.href] || item.label;
         return (
           <Link
             key={item.href}
@@ -75,7 +96,7 @@ function MobileFooterFallback() {
               <Icon className="size-4.5 stroke-[1.8]" />
             </div>
             <span className="block w-full truncate px-0.5 text-center text-[10px] leading-none tracking-tight font-medium">
-              {item.label}
+              {label}
             </span>
           </Link>
         );

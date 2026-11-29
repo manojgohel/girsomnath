@@ -4,6 +4,7 @@ import { useSyncExternalStore, useState, useEffect } from "react";
 import Image from "next/image";
 import { Download, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/language-provider";
 
 function subscribeStandalone(callback) {
   const mql = window.matchMedia("(display-mode: standalone)");
@@ -23,6 +24,7 @@ function getStandaloneServerSnapshot() {
 }
 
 export function PwaInstallBanner() {
+  const { t } = useLanguage();
   const isStandalone = useSyncExternalStore(
     subscribeStandalone,
     getStandaloneSnapshot,
@@ -62,7 +64,7 @@ export function PwaInstallBanner() {
       }
       setDeferredPrompt(null);
     } else {
-      alert("To install, tap Share or Menu in your browser and select 'Add to Home screen'.");
+      alert(t("home", "installGuide", "To install, tap Share or Menu in your browser and select 'Add to Home screen'."));
     }
   };
 
@@ -84,10 +86,10 @@ export function PwaInstallBanner() {
         </div>
         <div className="flex flex-col min-w-0">
           <span className="text-xs font-bold text-foreground truncate">
-            Install Gir Somnath App
+            {t("home", "installAppTitle", "Install Gir Somnath App")}
           </span>
           <span className="text-[11px] text-muted-foreground truncate">
-            Fast access, offline mode & district updates
+            {t("home", "installAppSubtitle", "Fast access, offline mode & district updates")}
           </span>
         </div>
       </div>
@@ -99,7 +101,7 @@ export function PwaInstallBanner() {
           className="h-7 px-2.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
         >
           <Download className="size-3.5 mr-1" />
-          Install
+          {t("home", "installButton", "Install")}
         </Button>
         <button
           onClick={() => setDismissed(true)}

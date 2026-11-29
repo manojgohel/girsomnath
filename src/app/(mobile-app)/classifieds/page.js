@@ -21,12 +21,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CLASSIFIEDS_MENU } from "@/lib/constants";
 import { useTaluka } from "@/components/taluka-provider";
+import { useLanguage } from "@/components/language-provider";
 import { getApprovedClassifiedsAction } from "@/actions/classified-actions";
 
 function ClassifiedsContent() {
   const searchParams = useSearchParams();
   const paramCat = searchParams.get("category");
   const { selectedTaluka } = useTaluka();
+  const { isGujarati, t } = useLanguage();
 
   const [search, setSearch] = useState("");
   const [customCategory, setCustomCategory] = useState(null);
@@ -59,8 +61,8 @@ function ClassifiedsContent() {
   return (
     <div className="flex flex-col space-y-3.5 px-3.5 py-2">
       <PageHeader
-        title="Classified Ads"
-        description="Local jobs, properties, services, and community notices."
+        title={t("classifieds", "title", "Classified Ads")}
+        description={t("classifieds", "subtitle", "Local jobs, properties, services, and community notices.")}
         icon={Megaphone}
         action={
           <Button
@@ -69,7 +71,7 @@ function ClassifiedsContent() {
             size="sm"
             className="h-8.5 rounded-full px-3.5 text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-sm gap-1"
           >
-            <Plus className="size-3.5" /> Post Ad
+            <Plus className="size-3.5" /> {t("classifieds", "postAd", "+ Post Ad")}
           </Button>
         }
       />
@@ -80,6 +82,19 @@ function ClassifiedsContent() {
           const isSelected =
             selectedCategory?.toLowerCase() === item.id.toLowerCase() ||
             (item.id.toLowerCase() === "all" && (!selectedCategory || selectedCategory.toLowerCase() === "all"));
+          const label = isGujarati
+            ? item.id === "all"
+              ? "બધા"
+              : item.id === "jobs"
+              ? "નોકરીઓ"
+              : item.id === "real-estate"
+              ? "મકાન / જમીન"
+              : item.id === "services"
+              ? "સેવાઓ"
+              : item.id === "notices"
+              ? "સૂચનાઓ"
+              : item.label
+            : item.label;
 
           return (
             <button
@@ -102,7 +117,7 @@ function ClassifiedsContent() {
                   isSelected ? "text-foreground font-bold" : "text-foreground/90"
                 }`}
               >
-                {item.label}
+                {label}
               </span>
             </button>
           );
@@ -113,7 +128,7 @@ function ClassifiedsContent() {
         <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
         <Input
           type="search"
-          placeholder="Search jobs, real estate or services..."
+          placeholder={t("classifieds", "searchPlaceholder", "Search jobs, real estate or services...")}
           value={search}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="h-10 pl-10 pr-9 rounded-2xl bg-card text-xs shadow-xs border-border/80 placeholder:text-muted-foreground/75 focus-visible:bg-card focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
@@ -133,7 +148,7 @@ function ClassifiedsContent() {
       <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5 pt-0.5">
         <span className="flex items-center gap-1.5">
           {isPending && <Loader2 className="size-3 animate-spin text-primary" />}
-          <span>Showing {data.total} Ads</span>
+          <span>{isGujarati ? `${data.total} જાહેરાતો દર્શાવે છે` : `Showing ${data.total} Ads`}</span>
         </span>
         {(selectedCategory !== "all" || search) && (
           <button
@@ -145,7 +160,7 @@ function ClassifiedsContent() {
             }}
             className="text-primary font-medium hover:underline"
           >
-            Show All
+            {t("common", "showAll", "Show All")}
           </button>
         )}
       </div>

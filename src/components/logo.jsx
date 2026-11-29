@@ -1,18 +1,26 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/language-provider";
 
 export function Logo({
   href = "/",
   showIcon = false,
   showTagline = true,
-  tagline = "District Community Portal",
+  tagline,
+  title,
   size = "default",
   collapsed = false,
   className
 }) {
   const isSm = size === "sm";
+  const { isGujarati } = useLanguage();
+
+  const displayTitle = title || (isGujarati ? "ગીર સોમનાથ" : "Gir Somnath");
+  const displayTagline = tagline || (isGujarati ? "જિલ્લા નાગરિક પોર્ટલ" : "District Community Portal");
 
   const content = (
     <div className={cn("flex items-center gap-2.5 min-w-0 max-w-full overflow-hidden", className)}>
@@ -40,7 +48,7 @@ export function Logo({
               isSm ? "text-sm" : "text-base"
             )}
           >
-            Gir Somnath
+            {displayTitle}
           </span>
           <Badge variant="default" className="px-1.5 py-0 text-[10px] font-bold shrink-0">
             .in
@@ -48,7 +56,7 @@ export function Logo({
         </div>
         {showTagline && (
           <span className="text-[10.5px] leading-tight text-muted-foreground truncate whitespace-nowrap">
-            {tagline}
+            {displayTagline}
           </span>
         )}
       </div>

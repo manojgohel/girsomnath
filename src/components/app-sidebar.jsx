@@ -28,20 +28,20 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Logo } from "@/components/logo";
-
-const MAIN_NAV = [
-  { title: "Home", url: "/", icon: Compass },
-  { title: "Contact Directory", url: "/directory", icon: PhoneCall },
-  { title: "Events & Festivals", url: "/events", icon: Calendar },
-  { title: "Market (Buy/Sell/Rent)", url: "/market", icon: ShoppingBag },
-  { title: "Classified Ads", url: "/classifieds", icon: Megaphone },
-];
-
+import { useLanguage } from "@/components/language-provider";
 import { TALUKAS } from "@/lib/constants";
 
-const TOWNS = TALUKAS.map((t) => ({ name: t.name, id: t.id }));
-
 export function AppSidebar() {
+  const { isGujarati, t } = useLanguage();
+
+  const mainNav = [
+    { title: t("nav", "home", "Home"), url: "/", icon: Compass },
+    { title: isGujarati ? "જિલ્લા ડિરેક્ટરી" : "Contact Directory", url: "/directory", icon: PhoneCall },
+    { title: isGujarati ? "ઉત્સવો અને ઇવેન્ટ્સ" : "Events & Festivals", url: "/events", icon: Calendar },
+    { title: isGujarati ? "બજાર (ખરીદો/વેચો/ભાડે)" : "Market (Buy/Sell/Rent)", url: "/market", icon: ShoppingBag },
+    { title: isGujarati ? "સ્થાનિક જાહેરાતો" : "Classified Ads", url: "/classifieds", icon: Megaphone },
+  ];
+
   return (
     <Sidebar collapsible="offcanvas" className="border-r border-border">
       <SidebarHeader className="border-b border-border p-4">
@@ -51,12 +51,12 @@ export function AppSidebar() {
       <SidebarContent className="px-2 py-3">
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Navigation
+            {isGujarati ? "મુખ્ય મેનુ" : "Navigation"}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {MAIN_NAV.map((item) => (
-                <SidebarMenuItem key={item.title}>
+              {mainNav.map((item) => (
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton render={<Link href={item.url} />} className="h-9 font-medium">
                     <item.icon className="size-4 text-primary" />
                     <span>{item.title}</span>
@@ -71,26 +71,26 @@ export function AppSidebar() {
 
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Districts & Talukas
+            {isGujarati ? "વહીવટી તાલુકા" : "Districts & Talukas"}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {TOWNS.map((town) => (
-                <SidebarMenuItem key={town.name}>
-                  <SidebarMenuButton
-                    render={<Link href={`/directory?taluka=${encodeURIComponent(town.name)}`} />}
-                    className="h-8 text-xs justify-between"
-                  >
-                    <span className="flex items-center gap-2">
-                      <MapPin className="size-3.5 text-muted-foreground" />
-                      <span>{town.name}</span>
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      {town.count}
-                    </span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {TALUKAS.map((town) => {
+                const label = t("talukas", town.name, town.name);
+                return (
+                  <SidebarMenuItem key={town.name}>
+                    <SidebarMenuButton
+                      render={<Link href={`/directory?taluka=${encodeURIComponent(town.name)}`} />}
+                      className="h-8 text-xs justify-between"
+                    >
+                      <span className="flex items-center gap-2">
+                        <MapPin className="size-3.5 text-muted-foreground" />
+                        <span>{label}</span>
+                      </span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
