@@ -27,6 +27,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PwaInstallBanner } from "@/components/pwa-install-banner";
 import { useLanguage } from "@/components/language-provider";
+import { useQuery } from "@tanstack/react-query";
+import { getCurrentUserAction } from "@/actions/auth-actions";
 import { SIGHTS_DATA } from "@/lib/sights-data";
 import {
   TALUKAS,
@@ -38,6 +40,11 @@ export default function Home() {
   const router = useRouter();
   const { isGujarati, t } = useLanguage();
   const [quickQuery, setQuickQuery] = useState("");
+
+  const { data: user } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUserAction,
+  });
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -101,7 +108,9 @@ export default function Home() {
             </div>
             <div className="min-w-0">
               <h1 className="text-base font-bold text-foreground tracking-tight leading-snug">
-                {t("home", "welcomeTitle", "Welcome to Gir Somnath")}
+                {user?.name
+                  ? (isGujarati ? `સ્વાગત છે, ${user.name}` : `Welcome, ${user.name}`)
+                  : t("home", "welcomeTitle", "Welcome to Gir Somnath")}
               </h1>
               <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
                 {t("home", "welcomeSubtitle", "Land of Somnath Jyotirlinga, Gir Kesar Mango & Asiatic Lions")}

@@ -134,6 +134,40 @@ export async function getCurrentUserAction() {
   }
 }
 
+export async function updateProfileNameAction(newName) {
+  try {
+    await connection();
+    const cookieStore = await cookies();
+    const token = cookieStore.get("portal_session")?.value;
+
+    if (!token) {
+      return { success: false, error: "Not logged in" };
+    }
+
+    if (!newName || !newName.trim()) {
+      return { success: false, error: "Name cannot be empty" };
+    }
+
+    await connectDB();
+    const session = await Session.findOne({ token, expiresAt: { $gt: new Date() } });
+
+    if (!session || !session.userId) {
+      return { success: false, error: "Invalid session" };
+    }
+
+    await User.findByIdAndUpdate(session.userId, {
+      name: newName.trim(),
+    });
+
+    revalidatePath("/profile");
+    revalidatePath("/");
+
+    return { success: true, name: newName.trim() };
+  } catch (err) {
+    return { success: false, error: err.message || "Failed to update name" };
+  }
+}
+
 export async function logoutAction() {
   try {
     const cookieStore = await cookies();

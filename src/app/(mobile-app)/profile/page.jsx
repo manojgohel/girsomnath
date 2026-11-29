@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,12 +19,17 @@ import {
   ChevronRight,
   Store,
   Compass,
-  FileText
+  FileText,
+  Pencil,
+  Check,
+  X,
+  Loader2
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getCurrentUserAction, logoutAction } from "@/actions/auth-actions";
+import { Input } from "@/components/ui/input";
+import { getCurrentUserAction, logoutAction, updateProfileNameAction } from "@/actions/auth-actions";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -35,11 +40,30 @@ export default function ProfilePage() {
     queryFn: getCurrentUserAction,
   });
 
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [customNameInput, setCustomNameInput] = useState(null);
+  const [updating, setUpdating] = useState(false);
+
+  const nameInput = customNameInput ?? user?.name ?? "";
+
   useEffect(() => {
     if (!loading && !user) {
       router.push("/login?callbackUrl=/profile");
     }
   }, [loading, user, router]);
+
+  const handleSaveName = async () => {
+    if (!nameInput.trim()) return;
+    setUpdating(true);
+    const res = await updateProfileNameAction(nameInput);
+    if (res.success) {
+      queryClient.setQueryData(["currentUser"], (old) => old ? { ...old, name: res.name } : old);
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      setCustomNameInput(null);
+      setIsEditingName(false);
+    }
+    setUpdating(false);
+  };
 
   const handleLogout = async () => {
     await logoutAction();
@@ -85,21 +109,64 @@ export default function ProfilePage() {
               sizes="64px"
             />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <h1 className="text-base font-bold text-foreground truncate">
-                {user.name || "District Citizen"}
-              </h1>
-              <Badge
-                variant={isAdmin ? "default" : "secondary"}
-                className={`text-[9.5px] px-1.5 py-0 font-bold uppercase ${
-                  isAdmin
-                    ? "bg-amber-600 text-white hover:bg-amber-700"
-                    : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30"
-                }`}
-              >
-                {isAdmin ? "Admin" : "Verified Citizen"}
-              </Badge>
+              {isEditingName ? (
+                <div className="flex items-center gap-1.5 w-full max-w-xs">
+                  <Input
+                    type="text"
+                    value={nameInput}
+                    onChange={(e) => setCustomNameInput(e.target.value)}
+                    placeholder="Enter your name"
+                    className="h-8 rounded-lg text-xs bg-background border-border/80"
+                    disabled={updating}
+                  />
+                  <Button
+                    size="icon-xs"
+                    onClick={handleSaveName}
+                    disabled={updating || !nameInput.trim()}
+                    className="size-8 rounded-lg shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white"
+                  >
+                    {updating ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+                  </Button>
+                  <Button
+                    size="icon-xs"
+                    variant="outline"
+                    onClick={() => {
+                      setCustomNameInput(null);
+                      setIsEditingName(false);
+                    }}
+                    disabled={updating}
+                    className="size-8 rounded-lg shrink-0"
+                  >
+                    <X className="size-3.5" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <h1 className="text-base font-bold text-foreground truncate">
+                    {user.name || "District Citizen"}
+                  </h1>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingName(true)}
+                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+                    title="Edit Name"
+                  >
+                    <Pencil className="size-3.5" />
+                  </button>
+                  <Badge
+                    variant={isAdmin ? "default" : "secondary"}
+                    className={`text-[9.5px] px-1.5 py-0 font-bold uppercase ${
+                      isAdmin
+                        ? "bg-amber-600 text-white hover:bg-amber-700"
+                        : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30"
+                    }`}
+                  >
+                    {isAdmin ? "Admin" : "Verified Citizen"}
+                  </Badge>
+                </div>
+              )}
             </div>
             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1 font-mono">
               <Phone className="size-3 text-primary" /> +91 {user.phone}
