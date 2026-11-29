@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useTransition, useCallback } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Megaphone,
   Plus,
@@ -65,13 +66,12 @@ import {
 } from "@/lib/constants";
 
 export default function AdminClassifiedsPage() {
-  const [data, setData] = useState({ items: [], total: 0, totalPages: 1, page: 1 });
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [category, setCategory] = useState("all");
   const [tag, setTag] = useState("all");
-  const [isPending, startTransition] = useTransition();
 
   const [editItem, setEditItem] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -97,28 +97,23 @@ export default function AdminClassifiedsPage() {
     status: "approved",
   });
 
-  const loadData = useCallback(() => {
-    startTransition(async () => {
-      const res = await getAllClassifiedsAdminAction({
+  const { data = { items: [], total: 0, totalPages: 1, page: 1 }, isPending } = useQuery({
+    queryKey: ["admin-classifieds", page, search, status, category, tag],
+    queryFn: () =>
+      getAllClassifiedsAdminAction({
         page,
         limit: 10,
         search,
         status,
         category,
         tag,
-      });
-      setData(res);
-    });
-  }, [page, search, status, category, tag]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+      }),
+  });
 
   const handleStatusChange = async (id, newStatus) => {
     setActionLoading(true);
     await updateClassifiedStatusAction(id, newStatus);
-    loadData();
+    queryClient.invalidateQueries({ queryKey: ["admin-classifieds"] });
     setActionLoading(false);
   };
 
@@ -126,7 +121,7 @@ export default function AdminClassifiedsPage() {
     if (confirm(`Are you sure you want to delete classified ad "${title}"?`)) {
       setActionLoading(true);
       await deleteClassifiedAction(id);
-      loadData();
+      queryClient.invalidateQueries({ queryKey: ["admin-classifieds"] });
       setActionLoading(false);
     }
   };
@@ -216,7 +211,7 @@ export default function AdminClassifiedsPage() {
         await createClassifiedAction(formData, { fromAdmin: true });
         setIsCreateOpen(false);
       }
-      loadData();
+      queryClient.invalidateQueries({ queryKey: ["admin-classifieds"] });
     } catch (err) {
       alert(err.message || "Operation failed");
     } finally {

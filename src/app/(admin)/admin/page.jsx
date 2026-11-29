@@ -1,5 +1,8 @@
+"use client";
+
 import { Suspense } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import {
   Users,
   PhoneCall,
@@ -35,10 +38,23 @@ import { Button } from "@/components/ui/button";
 import { getAdminDashboardStatsAction } from "@/actions/user-actions";
 import { SIGHTS_DATA } from "@/lib/sights-data";
 
-async function AdminDashboardContent() {
-  const result = await getAdminDashboardStatsAction();
-  const stats = result.stats;
-  const recentUsers = result.recentUsers || [];
+const DEFAULT_STATS = {
+  users: { total: 0, admins: 0 },
+  directory: { total: 0, pending: 0, approved: 0 },
+  events: { total: 0, pending: 0, approved: 0 },
+  market: { total: 0, pending: 0, approved: 0 },
+  classifieds: { total: 0, pending: 0, approved: 0 },
+  totalPending: 0,
+};
+
+function AdminDashboardContent() {
+  const { data: result } = useQuery({
+    queryKey: ["admin-stats"],
+    queryFn: getAdminDashboardStatsAction,
+  });
+
+  const stats = result?.stats || DEFAULT_STATS;
+  const recentUsers = result?.recentUsers || [];
 
   const cards = [
     {

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback, useTransition, Suspense } from "react";
+import { useState, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Calendar,
   Search,
@@ -70,18 +71,12 @@ import {
 } from "@/actions/event-actions";
 
 function AdminEventsContent() {
-  const [data, setData] = useState({
-    items: [],
-    total: 0,
-    totalPages: 1,
-    stats: { total: 0, approved: 0, pending: 0, rejected: 0 },
-  });
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
   const [tag, setTag] = useState("All");
   const [category, setCategory] = useState("All");
-  const [isPending, startTransition] = useTransition();
 
   const [editItem, setEditItem] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -108,28 +103,31 @@ function AdminEventsContent() {
     status: "approved",
   });
 
-  const loadData = useCallback(() => {
-    startTransition(async () => {
-      const res = await getAllEventsAdminAction({
+  const {
+    data = {
+      items: [],
+      total: 0,
+      totalPages: 1,
+      stats: { total: 0, approved: 0, pending: 0, rejected: 0 },
+    },
+    isPending,
+  } = useQuery({
+    queryKey: ["admin-events", page, search, status, tag, category],
+    queryFn: () =>
+      getAllEventsAdminAction({
         page,
         limit: 10,
         search,
         status,
         tag,
         category,
-      });
-      setData(res);
-    });
-  }, [page, search, status, tag, category]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+      }),
+  });
 
   const handleStatusChange = async (id, newStatus) => {
     setActionLoading(true);
     await updateEventStatusAction(id, newStatus);
-    loadData();
+    queryClient.invalidateQueries({ queryKey: ["admin-events"] });
     setActionLoading(false);
   };
 
@@ -137,7 +135,7 @@ function AdminEventsContent() {
     if (confirm(`Are you sure you want to delete event "${title}"?`)) {
       setActionLoading(true);
       await deleteEventAction(id);
-      loadData();
+      queryClient.invalidateQueries({ queryKey: ["admin-events"] });
       setActionLoading(false);
     }
   };
@@ -238,7 +236,7 @@ function AdminEventsContent() {
       setIsCreateOpen(false);
     }
 
-    loadData();
+    queryClient.invalidateQueries({ queryKey: ["admin-events"] });
     setActionLoading(false);
   };
 

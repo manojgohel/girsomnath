@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useState, useEffect, useTransition } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { useQuery } from "@tanstack/react-query";
 import {
   Megaphone,
   MapPin,
@@ -29,23 +30,20 @@ function ClassifiedsContent() {
   const [search, setSearch] = useState("");
   const [customCategory, setCustomCategory] = useState(null);
   const [page, setPage] = useState(1);
-  const [data, setData] = useState({ items: [], total: 0, totalPages: 1 });
-  const [isPending, startTransition] = useTransition();
 
   const selectedCategory = customCategory ?? paramCat ?? "all";
 
-  useEffect(() => {
-    startTransition(async () => {
-      const res = await getApprovedClassifiedsAction({
+  const { data = { items: [], total: 0, totalPages: 1 }, isPending } = useQuery({
+    queryKey: ["classifieds", page, search, selectedCategory, selectedTaluka],
+    queryFn: () =>
+      getApprovedClassifiedsAction({
         page,
         limit: 10,
         search,
         category: selectedCategory === "all" ? "All" : selectedCategory,
         taluka: selectedTaluka,
-      });
-      setData(res);
-    });
-  }, [page, search, selectedCategory, selectedTaluka]);
+      }),
+  });
 
   const handleCategoryClick = (catId) => {
     setCustomCategory(catId);

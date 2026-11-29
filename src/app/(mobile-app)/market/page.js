@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useState, useEffect, useTransition } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { useQuery } from "@tanstack/react-query";
 import {
   ShoppingBag,
   MapPin,
@@ -29,23 +30,20 @@ function MarketContent() {
   const [search, setSearch] = useState("");
   const [customType, setCustomType] = useState(null);
   const [page, setPage] = useState(1);
-  const [data, setData] = useState({ items: [], total: 0, totalPages: 1 });
-  const [isPending, startTransition] = useTransition();
 
   const selectedType = customType ?? paramType ?? "all";
 
-  useEffect(() => {
-    startTransition(async () => {
-      const res = await getApprovedMarketAction({
+  const { data = { items: [], total: 0, totalPages: 1 }, isPending } = useQuery({
+    queryKey: ["market", page, search, selectedType, selectedTaluka],
+    queryFn: () =>
+      getApprovedMarketAction({
         page,
         limit: 10,
         search,
         type: selectedType === "all" ? "All" : selectedType,
         taluka: selectedTaluka,
-      });
-      setData(res);
-    });
-  }, [page, search, selectedType, selectedTaluka]);
+      }),
+  });
 
   const handleTypeClick = (typeId) => {
     setCustomType(typeId);

@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useState, useEffect, useTransition } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { useQuery } from "@tanstack/react-query";
 import {
   Search,
   X,
@@ -35,24 +36,21 @@ function DirectoryContent() {
   const [search, setSearch] = useState("");
   const [customCategory, setCustomCategory] = useState(null);
   const [page, setPage] = useState(1);
-  const [data, setData] = useState({ items: [], total: 0, totalPages: 1 });
-  const [isPending, startTransition] = useTransition();
 
   const selectedCategory = customCategory ?? paramCategory ?? "All";
   const selectedTaluka = paramTaluka || contextTaluka || "All Talukas";
 
-  useEffect(() => {
-    startTransition(async () => {
-      const res = await getApprovedDirectoryAction({
+  const { data = { items: [], total: 0, totalPages: 1 }, isPending } = useQuery({
+    queryKey: ["directory", page, search, selectedCategory, selectedTaluka],
+    queryFn: () =>
+      getApprovedDirectoryAction({
         page,
         limit: 8,
         search,
         category: selectedCategory,
         taluka: selectedTaluka,
-      });
-      setData(res);
-    });
-  }, [page, search, selectedCategory, selectedTaluka]);
+      }),
+  });
 
   const handleCategoryClick = (catId) => {
     setCustomCategory(catId);

@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useState, useEffect, useTransition } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { useQuery } from "@tanstack/react-query";
 import {
   Calendar,
   MapPin,
@@ -30,23 +31,20 @@ function EventsContent() {
   const [search, setSearch] = useState("");
   const [customTag, setCustomTag] = useState(null);
   const [page, setPage] = useState(1);
-  const [data, setData] = useState({ items: [], total: 0, totalPages: 1 });
-  const [isPending, startTransition] = useTransition();
 
   const selectedTag = customTag ?? paramTag ?? "all";
 
-  useEffect(() => {
-    startTransition(async () => {
-      const res = await getApprovedEventsAction({
+  const { data = { items: [], total: 0, totalPages: 1 }, isPending } = useQuery({
+    queryKey: ["events", page, search, selectedTag, selectedTaluka],
+    queryFn: () =>
+      getApprovedEventsAction({
         page,
         limit: 10,
         search,
         tag: selectedTag === "all" ? "All" : selectedTag,
         taluka: selectedTaluka,
-      });
-      setData(res);
-    });
-  }, [page, search, selectedTag, selectedTaluka]);
+      }),
+  });
 
   const handleTagClick = (tagId) => {
     setCustomTag(tagId);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Phone, MessageCircle, Lock, ArrowRight, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +30,12 @@ export function ContactActionButtons({
   title,
   children,
 }) {
-  const [user, setUser] = useState(initialUser);
+  const queryClient = useQueryClient();
+  const { data: user = initialUser } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUserAction,
+    initialData: initialUser,
+  });
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
 
@@ -39,14 +45,6 @@ export function ContactActionButtons({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
-
-  useEffect(() => {
-    if (!initialUser) {
-      getCurrentUserAction().then((u) => {
-        if (u) setUser(u);
-      });
-    }
-  }, [initialUser]);
 
   const cleanPhone = phone ? phone.replace(/[^0-9]/g, "") : "";
   const cleanWhatsapp = whatsapp ? whatsapp.replace(/[^0-9]/g, "") : cleanPhone;
@@ -112,7 +110,8 @@ export function ContactActionButtons({
     setLoading(false);
 
     if (res.success) {
-      setUser(res.user);
+      queryClient.setQueryData(["currentUser"], res.user);
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
       setSheetOpen(false);
 
       if (pendingAction === "call" && phone) {
@@ -327,7 +326,12 @@ export function ContactPhoneLink({
   children,
   className,
 }) {
-  const [user, setUser] = useState(initialUser);
+  const queryClient = useQueryClient();
+  const { data: user = initialUser } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUserAction,
+    initialData: initialUser,
+  });
   const [sheetOpen, setSheetOpen] = useState(false);
   const [step, setStep] = useState("phone");
   const [phoneInput, setPhoneInput] = useState("");
@@ -335,14 +339,6 @@ export function ContactPhoneLink({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
-
-  useEffect(() => {
-    if (!initialUser) {
-      getCurrentUserAction().then((u) => {
-        if (u) setUser(u);
-      });
-    }
-  }, [initialUser]);
 
   const handleClick = (e) => {
     e.preventDefault();
@@ -385,7 +381,8 @@ export function ContactPhoneLink({
     setLoading(false);
 
     if (res.success) {
-      setUser(res.user);
+      queryClient.setQueryData(["currentUser"], res.user);
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
       setSheetOpen(false);
       if (phone) {
         window.location.href = `tel:${phone}`;

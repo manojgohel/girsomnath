@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useTransition, useCallback } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ShoppingBag,
   Plus,
@@ -61,13 +62,12 @@ import {
 import { TALUKAS, MARKET_TYPES, MARKET_CATEGORIES } from "@/lib/constants";
 
 export default function AdminMarketplacePage() {
-  const [data, setData] = useState({ items: [], total: 0, totalPages: 1, page: 1 });
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("all");
-  const [isPending, startTransition] = useTransition();
 
   const [editItem, setEditItem] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -93,28 +93,23 @@ export default function AdminMarketplacePage() {
     status: "approved",
   });
 
-  const loadData = useCallback(() => {
-    startTransition(async () => {
-      const res = await getAllMarketAdminAction({
+  const { data = { items: [], total: 0, totalPages: 1, page: 1 }, isPending } = useQuery({
+    queryKey: ["admin-market", page, search, status, type, category],
+    queryFn: () =>
+      getAllMarketAdminAction({
         page,
         limit: 10,
         search,
         status,
         type,
         category,
-      });
-      setData(res);
-    });
-  }, [page, search, status, type, category]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+      }),
+  });
 
   const handleStatusChange = async (id, newStatus) => {
     setActionLoading(true);
     await updateMarketItemStatusAction(id, newStatus);
-    loadData();
+    queryClient.invalidateQueries({ queryKey: ["admin-market"] });
     setActionLoading(false);
   };
 
@@ -122,7 +117,7 @@ export default function AdminMarketplacePage() {
     if (confirm(`Are you sure you want to delete item "${title}"?`)) {
       setActionLoading(true);
       await deleteMarketItemAction(id);
-      loadData();
+      queryClient.invalidateQueries({ queryKey: ["admin-market"] });
       setActionLoading(false);
     }
   };
@@ -212,7 +207,7 @@ export default function AdminMarketplacePage() {
         await createMarketItemAction(formData, { fromAdmin: true });
         setIsCreateOpen(false);
       }
-      loadData();
+      queryClient.invalidateQueries({ queryKey: ["admin-market"] });
     } catch (err) {
       alert(err.message || "Operation failed");
     } finally {

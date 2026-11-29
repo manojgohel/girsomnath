@@ -1,6 +1,7 @@
 import { Roboto } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/sw-register";
+import { QueryProvider } from "@/components/query-provider";
 
 const roboto = Roboto({
   variable: "--font-sans",
@@ -40,7 +41,7 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full bg-background text-foreground font-sans overflow-x-hidden">
         <ServiceWorkerRegister />
-        {children}
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );

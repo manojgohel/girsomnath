@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useState, useEffect, useCallback, useTransition } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Search,
   Plus,
@@ -71,13 +72,12 @@ import {
 } from "@/actions/directory-actions";
 
 function AdminDirectoryContent() {
-  const [data, setData] = useState({ items: [], total: 0, totalPages: 1 });
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [taluka, setTaluka] = useState("All");
   const [status, setStatus] = useState("All");
-  const [isPending, startTransition] = useTransition();
 
   const [editItem, setEditItem] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -103,29 +103,24 @@ function AdminDirectoryContent() {
     status: "approved",
   });
 
-  const loadData = useCallback(() => {
-    startTransition(async () => {
-      const res = await getAllDirectoryAdminAction({
+  const { data = { items: [], total: 0, totalPages: 1 }, isPending } = useQuery({
+    queryKey: ["admin-directory", page, search, category, taluka, status],
+    queryFn: () =>
+      getAllDirectoryAdminAction({
         page,
         limit: 10,
         search,
         category,
         taluka,
         status,
-      });
-      setData(res);
-    });
-  }, [page, search, category, taluka, status]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+      }),
+  });
 
   const handleQuickStatus = async (id, newStatus) => {
     setActionLoading(true);
     await updateDirectoryStatusAction(id, newStatus);
     setActionLoading(false);
-    loadData();
+    queryClient.invalidateQueries({ queryKey: ["admin-directory"] });
   };
 
   const handleDelete = async (id) => {
@@ -133,7 +128,7 @@ function AdminDirectoryContent() {
     setActionLoading(true);
     await deleteDirectoryAction(id);
     setActionLoading(false);
-    loadData();
+    queryClient.invalidateQueries({ queryKey: ["admin-directory"] });
   };
 
   const handleOpenEdit = (item) => {
@@ -235,7 +230,7 @@ function AdminDirectoryContent() {
     }
 
     setActionLoading(false);
-    loadData();
+    queryClient.invalidateQueries({ queryKey: ["admin-directory"] });
   };
 
   return (

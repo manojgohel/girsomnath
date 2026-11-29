@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useState, useEffect, useCallback, useTransition } from "react";
+import { Suspense, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Users,
   Search,
@@ -54,11 +55,10 @@ import {
 } from "@/actions/user-actions";
 
 function AdminUsersContent() {
-  const [data, setData] = useState({ users: [], total: 0, totalPages: 1, page: 1 });
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("all");
-  const [isPending, startTransition] = useTransition();
 
   const [editUser, setEditUser] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -71,28 +71,16 @@ function AdminUsersContent() {
     role: "user",
   });
 
-  const loadUsers = useCallback(() => {
-    startTransition(async () => {
-      const res = await getUsersAdminAction({
+  const { data = { users: [], total: 0, totalPages: 1, page: 1 }, isPending } = useQuery({
+    queryKey: ["admin-users", page, search, role],
+    queryFn: () =>
+      getUsersAdminAction({
         page,
         limit: 10,
         search,
         role,
-      });
-      if (res.success) {
-        setData({
-          users: res.users,
-          total: res.total,
-          totalPages: res.totalPages,
-          page: res.page,
-        });
-      }
-    });
-  }, [page, search, role]);
-
-  useEffect(() => {
-    loadUsers();
-  }, [loadUsers]);
+      }),
+  });
 
   const handleOpenCreate = () => {
     setFormData({
@@ -124,7 +112,7 @@ function AdminUsersContent() {
 
     if (res.success) {
       setIsCreateOpen(false);
-      loadUsers();
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     } else {
       setMessage({ type: "error", text: res.error || "Failed to create user" });
     }
@@ -141,7 +129,7 @@ function AdminUsersContent() {
 
     if (res.success) {
       setEditUser(null);
-      loadUsers();
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     } else {
       setMessage({ type: "error", text: res.error || "Failed to update user" });
     }
@@ -156,7 +144,7 @@ function AdminUsersContent() {
     setActionLoading(false);
 
     if (res.success) {
-      loadUsers();
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     } else {
       alert(res.error || "Failed to toggle role");
     }
@@ -171,7 +159,7 @@ function AdminUsersContent() {
     setActionLoading(false);
 
     if (res.success) {
-      loadUsers();
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     } else {
       alert(res.error || "Failed to delete user");
     }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Phone,
   LogOut,
@@ -27,26 +28,24 @@ import { getCurrentUserAction, logoutAction } from "@/actions/auth-actions";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  const { data: user, isLoading: loading } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUserAction,
+  });
 
   useEffect(() => {
-    async function loadUser() {
-      const currentUser = await getCurrentUserAction();
-      if (!currentUser) {
-        router.push("/login?callbackUrl=/profile");
-      } else {
-        setUser(currentUser);
-      }
-      setLoading(false);
+    if (!loading && !user) {
+      router.push("/login?callbackUrl=/profile");
     }
-    loadUser();
-  }, [router]);
+  }, [loading, user, router]);
 
   const handleLogout = async () => {
     await logoutAction();
+    queryClient.setQueryData(["currentUser"], null);
+    queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     router.push("/login");
-    router.refresh();
   };
 
   if (loading) {
