@@ -17,16 +17,25 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SIGHTS_DATA } from "@/lib/sights-data";
 import { SIGHTS_CATEGORIES as CATEGORIES } from "@/lib/constants";
+import { useTaluka } from "@/components/taluka-provider";
 
 export default function SightsPage() {
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const { selectedTaluka } = useTaluka();
 
   const filtered = SIGHTS_DATA.filter((sight) => {
-    if (selectedCategory === "All") return true;
-    if (selectedCategory === "Pilgrimage") return sight.category.includes("Pilgrimage");
-    if (selectedCategory === "Wildlife") return sight.category.includes("Wildlife");
-    if (selectedCategory === "Beach") return sight.category.includes("Beach");
-    if (selectedCategory === "Culture") return sight.category.includes("Culture");
+    if (selectedTaluka && selectedTaluka !== "all") {
+      const matchTaluka =
+        sight.taluka?.toLowerCase() === selectedTaluka.toLowerCase() ||
+        (selectedTaluka.toLowerCase() === "veraval" && sight.taluka?.toLowerCase() === "somnath");
+      if (!matchTaluka) return false;
+    }
+
+    if (selectedCategory === "all" || selectedCategory === "All") return true;
+    if (selectedCategory.toLowerCase() === "pilgrimage") return sight.category.toLowerCase().includes("pilgrimage");
+    if (selectedCategory.toLowerCase() === "wildlife") return sight.category.toLowerCase().includes("wildlife");
+    if (selectedCategory.toLowerCase() === "beach") return sight.category.toLowerCase().includes("beach");
+    if (selectedCategory.toLowerCase() === "culture") return sight.category.toLowerCase().includes("culture");
     return true;
   });
 
@@ -39,19 +48,25 @@ export default function SightsPage() {
       />
 
       <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-              selectedCategory === cat
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "bg-muted/50 border border-border/70 text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+        {CATEGORIES.map((cat) => {
+          const catId = typeof cat === "string" ? cat : cat.id;
+          const catName = typeof cat === "string" ? cat : cat.name;
+          const isSelected = selectedCategory.toLowerCase() === catId.toLowerCase();
+
+          return (
+            <button
+              key={catId}
+              onClick={() => setSelectedCategory(catId)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                isSelected
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "bg-muted/50 border border-border/70 text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {catName}
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 gap-3.5">
